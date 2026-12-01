@@ -72,6 +72,8 @@ public sealed class GameMusic : MonoBehaviour
 
     private bool PlayerInsideTower()
     {
+        // Room-based levels know whether the current room is inside the tower.
+        if (Room.Current != null) return Room.Current.isInterior;
         if (player == null || interiorBackground == null) return false;
         Bounds b = interiorBackground.bounds;
         Vector3 p = player.position;

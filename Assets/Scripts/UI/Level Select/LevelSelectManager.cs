@@ -10,7 +10,7 @@ public class LevelSelectManager : MonoBehaviour
 
     public void LoadFloor2()
     {
-        Debug.Log("Floor 2 is not available yet.");
+        SceneManager.LoadScene("Tower Climb");
     }
 
     public void ReturnToMainMenu()

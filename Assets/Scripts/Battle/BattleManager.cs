@@ -678,7 +678,7 @@ public class BattleManager : MonoBehaviour
         defeatedMonster.gameObject.SetActive(false);
 
         // The level boss is the monster with a BossBarrier: beating it ends the level.
-        if (defeatedMonster.GetComponent<BossBarrier>() != null)
+        if (defeatedMonster.GetComponent<BossBarrier>() != null || defeatedMonster.GetComponent<LevelBoss>() != null)
             CongratulationsScreen.Show(defeatedMonster.DisplayName);
     }
 
