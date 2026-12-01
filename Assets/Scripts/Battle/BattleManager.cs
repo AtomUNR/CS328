@@ -273,8 +273,8 @@ public class BattleManager : MonoBehaviour
 
             case BattleCommand.Stats:
                 battleHUD.SetDialogue(
-                    $"* {player.DisplayName} — LV {player.Level}\n" +
-                    $"* ATK {player.AttackDamage} | Money {player.Money}"
+                    $"* {monster.DisplayName} — HP {monster.Stats.CurrentHP}/{monster.Stats.MaxHP}\n" +
+                    $"* Damage per hit: {monster.DamagePerHitText}"
                 );
                 break;
 
