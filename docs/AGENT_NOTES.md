@@ -52,5 +52,11 @@ Newest entry at the bottom. Format: `date - agent - branch`, then changed / unfi
 - Tower Roof layout (SummitPopulator): the Ember Ward sits by the arrival portal, then three symmetric gates up the carpet:
   wind (two short Gust Vents below the dais blowing across the carpet in turns, lanes ending before the dais), pull (two Gravity Wells at its edges), lightning (two Storm Rods by the dragon).
   Acolytes stand on the outer rim as optional fights. Edit the positions in `SummitPopulator.Populate`, then run "Rebuild Tower Roof scene".
-- Gravity Well changed: no purple range ring any more. It still pulls you in, but the core is now a hole: reaching it makes you
-  spiral down and land back in front of the arrival portal (1 damage, an Ember Ward absorbs it). See `GravityWell.cs`; `HazardFx.SetControl` turns walking off/on.
+- Roof falls (replaces the earlier "well drops you" idea): the Gust Vent pads (the chevron squares) are now holes. Walk AROUND them:
+  step on one and you spiral down the tower into the wizard's room in First Level (`GustVent.OnPad`, `HazardFx.FallToWizardRoom`).
+  `World/RoofProgress.cs` notices the fall when First Level loads: the wizard stays gone, his portal is already open, the camera
+  switches to the tower interior and the player lands in front of the portal. Walk into it to return to the roof's arrival portal and climb again.
+  Gravity Well is back to: pulls you in, 2 damage a second at the core, no range ring.
+- Fixed `Portal.Spawn`: the trigger collider was only added when a destination existed at Awake, so spawned portals (including the wizard's real
+  one) never worked. The collider is now always added; a portal with no destination still ignores the player.
+- Heads-up: falling reloads First Level, so player HP/stats reset like any other scene load.

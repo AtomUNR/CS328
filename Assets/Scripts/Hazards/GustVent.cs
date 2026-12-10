@@ -5,6 +5,7 @@ using UnityEngine;
 /// The vent rests, then its arrows pulse (warning), then it blows a gust along its length: anyone standing in the
 /// lane is pushed hard the way the arrows point (rotate the object to aim it, the arrows point along its right
 /// side). It does little damage itself; the danger is being carried into something else.
+/// The pad itself is a hole: step ON it (instead of walking around it) and you fall down the tower into the wizard's room.
 /// </summary>
 public sealed class GustVent : MonoBehaviour
 {
@@ -24,7 +25,7 @@ public sealed class GustVent : MonoBehaviour
     private enum Phase { Rest, Warning, Blow }
     private Phase phase;
     private float timer;
-    private bool caught;
+    private bool caught, falling;
     private Player player;
     private BattleManager battle;
     private SpriteRenderer plate, lane;
@@ -54,7 +55,14 @@ public sealed class GustVent : MonoBehaviour
     private void Update()
     {
         if (player == null) return;
+        if (falling) return;
         bool busy = HazardFx.PlayerBusy(player, battle);
+        if (!busy && plate != null && OnPad())
+        {
+            falling = true;
+            StartCoroutine(HazardFx.FallToWizardRoom(player, plate.bounds.center));
+            return;
+        }
         if (!busy) Advance(Time.deltaTime);
         Visuals(Time.deltaTime);
         if (busy || phase != Phase.Blow) return;
@@ -68,6 +76,13 @@ public sealed class GustVent : MonoBehaviour
             HazardFx.Hurt(player, damage, Teal);
         }
         HazardFx.Nudge(player, (Vector2)transform.right * pushSpeed * Time.deltaTime);
+    }
+
+    private bool OnPad()
+    {
+        Bounds pad = plate.bounds;
+        Vector3 p = player.transform.position;
+        return Mathf.Abs(p.x - pad.center.x) < pad.extents.x * 0.85f && Mathf.Abs(p.y - pad.center.y) < pad.extents.y * 0.85f;
     }
 
     private void Advance(float dt)

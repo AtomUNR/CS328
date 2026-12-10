@@ -37,12 +37,11 @@ public sealed class Portal : MonoBehaviour
         outer = MakeLayer("Outer", 1f, 1f);
         inner = MakeLayer("Inner", 0.62f, 0.8f);
 
-        if (!string.IsNullOrEmpty(destinationScene))
-        {
-            var trigger = gameObject.AddComponent<CircleCollider2D>();
-            trigger.isTrigger = true;
-            trigger.radius = size * 0.28f;
-        }
+        // Always add the trigger: Spawn() sets the destination only after Awake has run. A portal with no destination
+        // ignores the player (see OnTriggerEnter2D).
+        var trigger = gameObject.AddComponent<CircleCollider2D>();
+        trigger.isTrigger = true;
+        trigger.radius = size * 0.28f;
     }
 
     private Transform MakeLayer(string layerName, float scale, float alpha)

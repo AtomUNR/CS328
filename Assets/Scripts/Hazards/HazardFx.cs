@@ -134,6 +134,27 @@ public static class HazardFx
         return movement != null && !movement.isActiveAndEnabled;
     }
 
+    /// <summary>
+    /// The player spirals into a hole (shrinks, spins, slides to it) and then drops down the tower to the wizard's room
+    /// (the First Level), where the portal the wizard left behind is the only way back up. See RoofProgress.
+    /// </summary>
+    public static System.Collections.IEnumerator FallToWizardRoom(Player player, Vector3 hole, float duration = 0.8f)
+    {
+        SetControl(player, false);
+        Transform t = player.transform;
+        Vector3 startScale = t.localScale, startPosition = t.position;
+        for (float time = 0f; time < duration; time += Time.deltaTime)
+        {
+            float k = time / duration;
+            t.position = Vector3.Lerp(startPosition, hole, k);
+            t.localScale = startScale * (1f - k);
+            t.rotation = Quaternion.Euler(0f, 0f, 540f * k);
+            yield return null;
+        }
+        RoofProgress.FellFromRoof = true;
+        SceneManager.LoadScene(RoofProgress.WizardRoomScene);
+    }
+
     /// <summary>Turns the player's walking on or off (used while they fall).</summary>
     public static void SetControl(Player player, bool on)
     {
