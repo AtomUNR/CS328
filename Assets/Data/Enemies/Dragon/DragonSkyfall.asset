@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f2332ee319538f479fcbc9f8fe380dd, type: 3}
+  m_Name: DragonSkyfall
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyAttackData
+  attackName: Skyfall
+  animationFrames:
+  - {fileID: 21300000, guid: 102ef267556427f4d922e28090a3c146, type: 3}
+  - {fileID: 21300000, guid: 5199216f2674c9144ad9d808a1afb7d9, type: 3}
+  - {fileID: 21300000, guid: ebe54f3f03373d94fbbf98426733a16c, type: 3}
+  - {fileID: 21300000, guid: 45a598dd3a49b7347952d59680389925, type: 3}
+  - {fileID: 21300000, guid: 2de63dd97e87be844bfb628e505001ce, type: 3}
+  - {fileID: 21300000, guid: 03d9f0701fc5cb344872a0e5a4fdec1e, type: 3}
+  - {fileID: 21300000, guid: 3aa6e17665dea414fad1cbc84fe7c6f3, type: 3}
+  - {fileID: 21300000, guid: a9e739a447ed0b74cb6647330cf7482e, type: 3}
+  - {fileID: 21300000, guid: 16dfc302b1465e64daecaa3d4161c1a5, type: 3}
+  - {fileID: 21300000, guid: d0b5089d90ab813429a81e7ff1d81f87, type: 3}
+  - {fileID: 21300000, guid: e069827cc308b1b4c9688613a6e781a3, type: 3}
+  framesPerSecond: 10
+  loopAnimation: 0
+  windUpDuration: 1.1
+  activeDuration: 9
+  recoveryDuration: 0.6
+  damagePerHit: 8
+  patternPrefab: {fileID: 1053930869283143846, guid: cecc558c1c122b143880dba5d789b1e6, type: 3}
