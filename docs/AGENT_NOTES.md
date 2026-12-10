@@ -31,7 +31,7 @@ Newest entry at the bottom. Format: `date - agent - branch`, then changed / unfi
     the congratulations screen. Only a monster with `LevelBoss` shows it now (the dragon).
 - Not touched: `First Level.unity`, Tower Climb and every other scene or prefab. The portal works in First Level without a scene edit.
 - To change the roof: edit the layout tables at the top of `generate_roof_art.py`, run it, then rebuild the scene.
-- Unfinished: the dragon is not placed on the roof. Add it at `DragonRestPoint` with a `LevelBoss` component.
+- The dragon is a placeholder picture (`Assets/Art/Levels/TowerRoof/dragon.png`, overwrite it with real art). It uses the wizard's attacks until it gets its own.
   The Tower Climb wizard has no `BossBarrier`, so it opens no portal yet (add `PortalOnDefeat` to it if wanted).
   The crown does nothing yet. Not tested in Unity: run the menu item, then check the roof in Play Mode.
 - Heads-up: running the builder adds "Tower Roof" to `ProjectSettings/EditorBuildSettings.asset` (a file Codex also has modified),
