@@ -52,3 +52,5 @@ Newest entry at the bottom. Format: `date - agent - branch`, then changed / unfi
 - Tower Roof layout (SummitPopulator): the Ember Ward sits by the arrival portal, then three symmetric gates up the carpet:
   wind (two short Gust Vents below the dais blowing across the carpet in turns, lanes ending before the dais), pull (two Gravity Wells at its edges), lightning (two Storm Rods by the dragon).
   Acolytes stand on the outer rim as optional fights. Edit the positions in `SummitPopulator.Populate`, then run "Rebuild Tower Roof scene".
+- Gravity Well changed: no purple range ring any more. It still pulls you in, but the core is now a hole: reaching it makes you
+  spiral down and land back in front of the arrival portal (1 damage, an Ember Ward absorbs it). See `GravityWell.cs`; `HazardFx.SetControl` turns walking off/on.

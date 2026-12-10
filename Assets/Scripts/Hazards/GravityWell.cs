@@ -1,9 +1,10 @@
+using System.Collections;
 using UnityEngine;
 
 /// <summary>
-/// Summit hazard 3: GRAVITY WELL. Mechanic: it PULLS you in.
+/// Summit hazard 3: GRAVITY WELL. Mechanic: it PULLS you in, and the middle is a hole in the tower.
 /// Inside its field the player is dragged toward the middle, harder the closer they get (you can still walk away,
-/// but not by drifting). Touching the dark core hurts once a second.
+/// but not by drifting). Reach the dark core and you fall down the tower, then land back in front of the arrival portal.
 /// </summary>
 public sealed class GravityWell : MonoBehaviour
 {
@@ -12,13 +13,14 @@ public sealed class GravityWell : MonoBehaviour
     [Tooltip("Pull speed at the edge of the field; it grows toward the middle.")]
     [SerializeField, Min(0f)] private float pullSpeed = 2.6f;
     [SerializeField, Min(0f)] private float maxPullSpeed = 5.2f;
-    [SerializeField, Min(1)] private int damage = 2;
-    [SerializeField, Min(0.2f)] private float damageEvery = 1f;
+    [Tooltip("Damage taken from the fall.")]
+    [SerializeField, Min(0)] private int fallDamage = 1;
+    [SerializeField, Min(0.2f)] private float fallTime = 0.8f;
 
     private Player player;
     private BattleManager battle;
-    private float damageTimer;
-    private SpriteRenderer body, field;
+    private SpriteRenderer body;
+    private bool falling;
 
     private static readonly Color Violet = new Color32(150, 110, 210, 255);
 
@@ -27,33 +29,59 @@ public sealed class GravityWell : MonoBehaviour
         player = FindAnyObjectByType<Player>();
         battle = FindAnyObjectByType<BattleManager>();
         body = GetComponentInChildren<SpriteRenderer>();
-        field = HazardFx.Make(transform, "WellField", HazardFx.ThinRing, new Color(Violet.r, Violet.g, Violet.b, 0.55f), (body != null ? body.sortingOrder : 0) - 1);
-        field.transform.localScale = Vector3.one * fieldRadius * 2f / Mathf.Max(0.0001f, transform.lossyScale.x);
     }
 
     private void Update()
     {
-        // Spin the picture, breathe the field ring.
+        // Spin the picture; it is the only marker, the pull range is not drawn.
         if (body != null) body.transform.Rotate(0f, 0f, -70f * Time.deltaTime);
-        float breathe = 1f + 0.04f * Mathf.Sin(Time.time * 3f);
-        field.transform.localScale = Vector3.one * fieldRadius * 2f * breathe / Mathf.Max(0.0001f, transform.lossyScale.x);
 
-        if (player == null || HazardFx.PlayerBusy(player, battle)) return;
+        if (falling || player == null || HazardFx.PlayerBusy(player, battle)) return;
         Vector2 toCentre = (Vector2)transform.position - (Vector2)player.transform.position;
         float distance = toCentre.magnitude;
-        if (distance > fieldRadius || distance < 0.0001f) { damageTimer = 0f; return; }
+        if (distance > fieldRadius) return;
+
+        if (distance <= coreRadius)
+        {
+            StartCoroutine(Fall());
+            return;
+        }
 
         float closeness = 1f - distance / fieldRadius;
         float speed = Mathf.Lerp(pullSpeed, maxPullSpeed, closeness);
         HazardFx.Nudge(player, toCentre / distance * Mathf.Min(speed * Time.deltaTime, distance));
+    }
 
-        if (distance > coreRadius) { damageTimer = 0f; return; }
-        damageTimer -= Time.deltaTime;
-        if (damageTimer <= 0f)
+    private IEnumerator Fall()
+    {
+        falling = true;
+        HazardFx.SetControl(player, false);
+        Transform t = player.transform;
+        Vector3 startScale = t.localScale;
+        Vector3 startPosition = t.position;
+        Vector3 hole = transform.position;
+
+        // Spiral into the hole: shrink, spin and slide to the middle.
+        for (float time = 0f; time < fallTime; time += Time.deltaTime)
         {
-            damageTimer = damageEvery;
-            HazardFx.Hurt(player, damage, Violet);
+            float k = time / fallTime;
+            t.position = Vector3.Lerp(startPosition, hole, k);
+            t.localScale = startScale * (1f - k);
+            t.rotation = Quaternion.Euler(0f, 0f, 540f * k);
+            yield return null;
         }
+
+        // Land in front of the arrival portal.
+        Portal portal = FindAnyObjectByType<Portal>();
+        Vector3 landing = portal != null ? portal.transform.position + Vector3.down * 1.1f : new Vector3(0f, -1.8f, 0f);
+        Rigidbody2D rb = player.GetComponent<Rigidbody2D>();
+        if (rb != null) rb.position = landing;
+        t.position = landing;
+        t.rotation = Quaternion.identity;
+        t.localScale = startScale;
+        HazardFx.SetControl(player, true);
+        HazardFx.Hurt(player, fallDamage, Violet);
+        falling = false;
     }
 
     private void OnDrawGizmosSelected()

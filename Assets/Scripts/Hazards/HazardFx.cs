@@ -134,6 +134,15 @@ public static class HazardFx
         return movement != null && !movement.isActiveAndEnabled;
     }
 
+    /// <summary>Turns the player's walking on or off (used while they fall).</summary>
+    public static void SetControl(Player player, bool on)
+    {
+        Behaviour movement = Movement(player);
+        if (movement != null) movement.enabled = on;
+        Rigidbody2D body = player.GetComponent<Rigidbody2D>();
+        if (!on && body != null) body.linearVelocity = Vector2.zero;
+    }
+
     // The scene's player uses CharacterMovement; the others are older versions.
     private static Behaviour Movement(Player player)
     {

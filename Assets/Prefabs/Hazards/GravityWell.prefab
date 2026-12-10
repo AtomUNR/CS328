@@ -141,5 +141,5 @@ MonoBehaviour:
   coreRadius: 0.7
   pullSpeed: 2.6
   maxPullSpeed: 5.2
-  damage: 2
-  damageEvery: 1
+  fallDamage: 1
+  fallTime: 0.8
