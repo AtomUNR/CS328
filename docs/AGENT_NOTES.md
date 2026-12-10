@@ -48,3 +48,7 @@ Newest entry at the bottom. Format: `date - agent - branch`, then changed / unfi
   `Rebuild Tower Roof scene` now also places everything (`SummitPopulator.cs`).
 - Tested in Play Mode: hazards, Ember Ward, and all three acolyte attacks plus dragon Skyfall start, run and damage correctly (driven by script, player standing still). Frost slow was not directly observed. Echo damage lowered 4 to 3 after a standing-still player died in about 4s.
 - Heads-up: roof backgrounds use the default lit sprite material (the legacy unlit one hid the floor). Player movement component is `CharacterMovement`.
+
+- Tower Roof layout (SummitPopulator): the Ember Ward sits by the arrival portal, then three symmetric gates up the carpet:
+  wind (two Gust Vents blowing across it in turns), pull (two Gravity Wells at its edges), lightning (two Storm Rods by the dragon).
+  Acolytes stand on the outer rim as optional fights. Edit the positions in `SummitPopulator.Populate`, then run "Rebuild Tower Roof scene".

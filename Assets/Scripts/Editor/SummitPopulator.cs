@@ -67,27 +67,42 @@ public static class SummitPopulator
         holder.transform.SetParent(parent, false);
 
         // Enemies: stand on their spot and press Z, like every other monster.
-        PlaceAcolyte(holder.transform, "Gale Acolyte", EnemyArt + "Gale_Acolyte.png", new Vector2(-5.5f, 3.0f), personHeight * 1.25f,
+        PlaceAcolyte(holder.transform, "Gale Acolyte", EnemyArt + "Gale_Acolyte.png", new Vector2(-6.8f, 2.8f), personHeight * 1.25f,
             "GaleCrosswind", 40, 70, 35,
             "* The Gale Acolyte's cloak snaps in a wind you cannot feel.", "* Feathers of wind spin around the Acolyte.",
             "* The Acolyte sags as the wind dies.", "* The wind goes quiet.");
-        PlaceAcolyte(holder.transform, "Echo Acolyte", EnemyArt + "Echo_Acolyte.png", new Vector2(6.2f, 0.2f), personHeight * 1.25f,
+        PlaceAcolyte(holder.transform, "Echo Acolyte", EnemyArt + "Echo_Acolyte.png", new Vector2(7.0f, 0.6f), personHeight * 1.25f,
             "EchoAfterimage", 45, 80, 40,
             "* A second Acolyte stands a step behind the first.", "* You are sure it moved a moment after you did.",
             "* The afterimage flickers and thins.", "* The echo fades out.");
-        PlaceAcolyte(holder.transform, "Frost Acolyte", EnemyArt + "Frost_Acolyte.png", new Vector2(-5.8f, -0.6f), personHeight * 1.25f,
+        PlaceAcolyte(holder.transform, "Frost Acolyte", EnemyArt + "Frost_Acolyte.png", new Vector2(-7.0f, -0.3f), personHeight * 1.25f,
             "FrostfieldAttack", 50, 90, 45,
             "* Frost creeps over the stones around the Acolyte.", "* The Acolyte's breath hangs in the air.",
             "* Ice cracks along the Acolyte's cloak.", "* The frost melts away.");
 
-        // Hazards.
-        MakeHazard<GustVent>(holder.transform, "GustVent", HazardArt + "GustVent.png", new Vector2(-3.6f, 0.9f), 14f, 2.2f, null);
-        MakeHazard<StormRod>(holder.transform, "StormRod", HazardArt + "StormRod.png", new Vector2(3.6f, -1.6f), 0f, 1.8f,
-            new Vector2(0.5f, 0.35f));
-        MakeHazard<GravityWell>(holder.transform, "GravityWell", HazardArt + "GravityWell.png", new Vector2(3.0f, 2.6f), 0f, 2.0f, null);
+        // Layout: the player arrives at the portal (0,-0.7) at the bottom and the dragon waits at the top (0,5).
+        // The Ember Ward sits right by the arrival, then three symmetric "gates" guard the way up, one hazard
+        // type each, from bottom to top: wind, then pull, then lightning. The acolytes stand on the outer rim
+        // beside the gates as optional fights, so the middle stays the main path.
+        PlaceWard(holder.transform, new Vector2(2.4f, -1.5f));
 
-        // Power-up, on the way to the dragon.
-        PlaceWard(holder.transform, new Vector2(-3.9f, 4.1f));
+        // Gate 1 - Wind: two vents face each other across the carpet and blow in turns.
+        MakeHazard<GustVent>(holder.transform, "GustVent", HazardArt + "GustVent.png", new Vector2(-4.0f, 0.2f), 0f, 2.2f, null,
+            ("laneLength", 4.6f));
+        MakeHazard<GustVent>(holder.transform, "GustVent", HazardArt + "GustVent.png", new Vector2(4.0f, 0.2f), 180f, 2.2f, null,
+            ("laneLength", 4.6f), ("startDelay", 2.0f));
+
+        // Gate 2 - Pull: two wells whose fields just touch the carpet from either side.
+        MakeHazard<GravityWell>(holder.transform, "GravityWell", HazardArt + "GravityWell.png", new Vector2(-3.6f, 2.2f), 0f, 2.0f, null,
+            ("fieldRadius", 2.5f));
+        MakeHazard<GravityWell>(holder.transform, "GravityWell", HazardArt + "GravityWell.png", new Vector2(3.6f, 2.2f), 0f, 2.0f, null,
+            ("fieldRadius", 2.5f));
+
+        // Gate 3 - Lightning: two rods flank the dragon's doorstep and strike in turns.
+        MakeHazard<StormRod>(holder.transform, "StormRod", HazardArt + "StormRod.png", new Vector2(-2.4f, 4.3f), 0f, 1.8f,
+            new Vector2(0.5f, 0.35f), ("startDelay", 3.0f));
+        MakeHazard<StormRod>(holder.transform, "StormRod", HazardArt + "StormRod.png", new Vector2(2.4f, 4.3f), 0f, 1.8f,
+            new Vector2(0.5f, 0.35f), ("startDelay", 4.4f));
     }
 
     private static void PlaceAcolyte(Transform parent, string displayName, string spritePath, Vector2 feet, float worldHeight,
@@ -154,7 +169,7 @@ public static class SummitPopulator
     }
 
     private static void MakeHazard<T>(Transform parent, string name, string spritePath, Vector2 position, float angle,
-        float artScale, Vector2? solidBase) where T : Component
+        float artScale, Vector2? solidBase, params (string field, float value)[] settings) where T : Component
     {
         Directory.CreateDirectory(HazardPrefabFolder);
         var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(spritePath);
@@ -163,6 +178,8 @@ public static class SummitPopulator
         var art = new GameObject("Art", typeof(SpriteRenderer));
         art.transform.SetParent(root.transform, false);
         art.transform.localScale = Vector3.one * artScale;
+        // The vent picture's chevrons point left but it blows along its right side: turn the picture round.
+        if (typeof(T) == typeof(GustVent)) art.transform.localRotation = Quaternion.Euler(0f, 0f, 180f);
         var renderer = art.GetComponent<SpriteRenderer>();
         renderer.sprite = sprite;
         renderer.sortingOrder = typeof(T) == typeof(StormRod) ? -9 : -40;
@@ -180,11 +197,14 @@ public static class SummitPopulator
         instance.transform.SetParent(parent, false);
         instance.transform.position = new Vector3(position.x, position.y, 0f);
         instance.transform.rotation = Quaternion.Euler(0f, 0f, angle);
-        if (typeof(T) == typeof(StormRod))
+        if (settings.Length > 0)
         {
-            // Stagger the first strike so the player is not hit the moment they arrive.
-            var so = new SerializedObject(instance.GetComponent<StormRod>());
-            so.FindProperty("startDelay").floatValue = 3f;
+            var so = new SerializedObject(instance.GetComponent<T>());
+            foreach (var (field, value) in settings)
+            {
+                SerializedProperty property = so.FindProperty(field);
+                if (property != null) property.floatValue = value;
+            }
             so.ApplyModifiedProperties();
         }
     }
