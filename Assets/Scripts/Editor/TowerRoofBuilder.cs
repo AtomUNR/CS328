@@ -26,10 +26,12 @@ public static class TowerRoofBuilder
     public const string ScenePath = "Assets/Scenes/Tower Roof.unity";
     private const string SourceScenePath = "Assets/Scenes/First Level.unity";
     private const string MapPng = "Assets/Art/Levels/TowerRoof.png";
-    private const string FrontPng = "Assets/Art/Levels/TowerRoof_front.png";
+    private const string SkyPng = "Assets/Art/Levels/TowerRoof_sky.png";
+    private const string CloudFolder = "Assets/Art/Levels/TowerRoof/";
     private const string LayoutText = "Assets/Art/Levels/TowerRoof_layout.txt";
     private const string CrownPng = "Assets/Art/Levels/TowerRoof/crown_pedestal.png";
     private const string MaterialPath = "Assets/Art/Levels/TowerRoof_Unlit.mat";
+    private static readonly string[] CloudNames = { "cloud_a", "cloud_b", "cloud_c" };
     private const string MapName = "TowerRoofMap";
 
     // Sizes and positions, in world units from the middle of the picture. They are written by
@@ -79,12 +81,13 @@ public static class TowerRoofBuilder
 
         AssetDatabase.Refresh();
         ImportSprite(MapPng, 100f);
-        ImportSprite(FrontPng, 100f);
+        ImportSprite(SkyPng, 100f);
+        foreach (string cloudName in CloudNames) ImportSprite(CloudFolder + cloudName + ".png", 100f);
         ImportSprite(CrownPng, 20f);
         Sprite background = AssetDatabase.LoadAssetAtPath<Sprite>(MapPng);
         Sprite crown = AssetDatabase.LoadAssetAtPath<Sprite>(CrownPng);
-        Sprite front = AssetDatabase.LoadAssetAtPath<Sprite>(FrontPng);
-        if (background == null || front == null) return "Could not load " + MapPng;
+        Sprite sky = AssetDatabase.LoadAssetAtPath<Sprite>(SkyPng);
+        if (background == null || sky == null) return "Could not load " + MapPng;
 
         if (!File.Exists(ScenePath)) AssetDatabase.CopyAsset(SourceScenePath, ScenePath);
         Scene scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
@@ -93,8 +96,9 @@ public static class TowerRoofBuilder
 
         Layout layout = Layout.Load(LayoutText);
         var map = new GameObject(MapName);
-        SpriteRenderer backgroundRenderer = BuildBackground(map.transform, background, layout, "Background", -100);
-        BuildBackground(map.transform, front, layout, "NearWall", 100);
+        SpriteRenderer backgroundRenderer = BuildBackground(map.transform, sky, layout, "Sky", -100);
+        BuildBackground(map.transform, background, layout, "Roof", -90);
+        BuildClouds(map.transform);
         BuildCollisions(map.transform, layout);
         PlaceScenery(map.transform, crown, layout);
 
@@ -173,8 +177,8 @@ public static class TowerRoofBuilder
         return renderer;
     }
 
-    // One collider that is solid everywhere except an ellipse: the part of the floor the player can stand on
-    // (the picture's floor, minus the band at the front that the near wall hides). Keeps the player on the roof.
+    // One collider that is solid everywhere except an ellipse (a circle here): the roof floor the player can stand
+    // on. It keeps the player inside the wall.
     private static void BuildCollisions(Transform parent, Layout layout)
     {
         var holder = new GameObject("Collisions", typeof(PolygonCollider2D));
@@ -191,6 +195,32 @@ public static class TowerRoofBuilder
             hole[i] = layout.walkCenter + new Vector2(Mathf.Cos(a) * layout.walkRadii.x, Mathf.Sin(a) * layout.walkRadii.y);
         }
         poly.SetPath(1, hole);
+    }
+
+    // Small clouds drifting past in the sky, behind the roof but in front of the sky picture.
+    private static void BuildClouds(Transform parent)
+    {
+        // x, y, which cloud, speed (negative drifts left)
+        float[,] clouds = { { -14f, 7f, 0, 0.35f }, { -3f, 8.4f, 1, 0.2f }, { 12f, 6.2f, 2, 0.28f }, { 15f, -2f, 1, -0.22f },
+                            { -13f, -4.5f, 2, -0.3f }, { 3f, -8f, 0, 0.25f }, { -8f, 2.5f, 1, 0.15f }, { 9f, 9f, 0, -0.18f } };
+        var holder = new GameObject("Clouds");
+        holder.transform.SetParent(parent, false);
+        for (int i = 0; i < clouds.GetLength(0); i++)
+        {
+            Sprite sprite = AssetDatabase.LoadAssetAtPath<Sprite>(CloudFolder + CloudNames[(int)clouds[i, 2]] + ".png");
+            if (sprite == null) continue;
+            var go = new GameObject("Cloud" + i, typeof(SpriteRenderer), typeof(DriftingCloud));
+            go.transform.SetParent(holder.transform, false);
+            go.transform.position = new Vector3(clouds[i, 0], clouds[i, 1], 0f);
+            var sr = go.GetComponent<SpriteRenderer>();
+            sr.sprite = sprite;
+            sr.sortingOrder = -95;
+            var material = AssetDatabase.LoadAssetAtPath<Material>(MaterialPath);
+            if (material != null) sr.sharedMaterial = material;
+            var so = new SerializedObject(go.GetComponent<DriftingCloud>());
+            so.FindProperty("speed").floatValue = clouds[i, 3];
+            so.ApplyModifiedProperties();
+        }
     }
 
     // ------------------------------------------------------------------------------------------ on top
