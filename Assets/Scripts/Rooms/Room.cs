@@ -20,8 +20,6 @@ public sealed class Room : MonoBehaviour
     [Tooltip("Inside the tower (used for the interior music).")]
     public bool isInterior;
     public string displayName = "Room";
-    [Tooltip("Colour of the empty space around the room (black for most rooms, sky for the roof).")]
-    public Color voidColor = Color.black;
 
     public static Room Current { get; private set; }
     public static event Action<Room> Entered;

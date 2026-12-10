@@ -62,7 +62,6 @@ public sealed class RoomCamera : MonoBehaviour
             return;
         }
 
-        cam.backgroundColor = room.voidColor;
         Rect b = room.Bounds;
         float halfH = cam.orthographicSize;
         float halfW = halfH * cam.aspect;
