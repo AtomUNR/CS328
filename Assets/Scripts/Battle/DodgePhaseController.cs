@@ -36,7 +36,22 @@ public sealed class DodgePhaseController : MonoBehaviour
     private float invulnerabilityRemaining;
     private bool isRunning;
     private float phaseSpeedMultiplier = 1f;
-    public float CurrentMoveSpeed => moveSpeed * phaseSpeedMultiplier;
+    public float CurrentMoveSpeed => moveSpeed * phaseSpeedMultiplier * MoveSpeedScale;
+
+    /// <summary>Attack patterns can slow (or speed) the essence, e.g. while it stands on ice. 1 = normal.</summary>
+    public float MoveSpeedScale { get; set; } = 1f;
+
+    /// <summary>Shoves the essence (wind, pulling) without going through the arrow keys. Stays inside the arena.</summary>
+    public void PushEssence(Vector2 delta)
+    {
+        if (!isRunning || essence == null) return;
+        Vector2 position = essence.anchoredPosition + delta;
+        float halfWidth = Mathf.Max(0f, (arenaArea.rect.width - essence.rect.width) * 0.5f);
+        float halfHeight = Mathf.Max(0f, (arenaArea.rect.height - essence.rect.height) * 0.5f);
+        position.x = Mathf.Clamp(position.x, -halfWidth, halfWidth);
+        position.y = Mathf.Clamp(position.y, -halfHeight, halfHeight);
+        essence.anchoredPosition = position;
+    }
 
     private void Awake()
     {
@@ -94,6 +109,7 @@ public sealed class DodgePhaseController : MonoBehaviour
 
         elapsed = 0f;
         invulnerabilityRemaining = 0f;
+        MoveSpeedScale = 1f;
 
         dodgePanel.SetActive(true);
         Canvas.ForceUpdateCanvases();
@@ -282,11 +298,15 @@ public sealed class DodgePhaseController : MonoBehaviour
             return false;
         }
 
-        playerStats.TakeDamage(currentAttack.DamagePerHit);
-
         invulnerabilityRemaining =
             Mathf.Max(0.1f, invulnerabilityDuration);
 
+        // An Ember Ward soaks the hit: no damage, but the usual brief protection still applies.
+        HitShield shield = playerStats.GetComponent<HitShield>();
+        if (shield != null && shield.TryAbsorb())
+            return false;
+
+        playerStats.TakeDamage(currentAttack.DamagePerHit);
         return true;
     }
 
@@ -369,6 +389,7 @@ public sealed class DodgePhaseController : MonoBehaviour
         bool wasRunning = isRunning;
         isRunning = false;
         phaseSpeedMultiplier = 1f;
+        MoveSpeedScale = 1f;
 
         ClearPattern();
 

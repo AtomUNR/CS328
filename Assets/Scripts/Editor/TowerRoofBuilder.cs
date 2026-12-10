@@ -105,7 +105,7 @@ public static class TowerRoofBuilder
         var map = new GameObject(MapName);
         SpriteRenderer backgroundRenderer = BuildBackground(map.transform, sky, layout, "Sky", -100);
         BuildClouds(map.transform);
-        BuildBackground(map.transform, background, layout, "Roof", -90);
+        BuildBackground(map.transform, background, layout, "Roof", -50);
         BuildBackground(map.transform, front, layout, "NearWall", 100);
         BuildCollisions(map.transform, layout);
         PlaceScenery(map.transform, crown, AssetDatabase.LoadAssetAtPath<Sprite>(DragonPng), layout);
@@ -165,19 +165,9 @@ public static class TowerRoofBuilder
         renderer.sprite = background;
         renderer.sortingOrder = order;
 
-        // The unlit material keeps the picture bright without a 2D light (as the First Level maps do).
-        Shader shader = Shader.Find("Sprites/Default");
-        if (shader != null)
-        {
-            var material = AssetDatabase.LoadAssetAtPath<Material>(MaterialPath);
-            if (material == null)
-            {
-                material = new Material(shader);
-                AssetDatabase.CreateAsset(material, MaterialPath);
-            }
-            renderer.sharedMaterial = material;
-        }
-
+        // Use the default (lit) sprite material like everything else on the roof. The old unlit material
+        // (a legacy shader) is drawn in a separate pass by the 2D renderer and ignores the sorting order, which
+        // hid the floor behind the sky.
         float scale = layout.mapWidth / background.bounds.size.x;
         visual.transform.localScale = new Vector3(scale, scale, 1f);
         Vector3 center = background.bounds.center;
@@ -213,7 +203,9 @@ public static class TowerRoofBuilder
         var portalObject = new GameObject("ArrivalPortal");
         portalObject.transform.SetParent(parent, false);
         portalObject.transform.position = layout.portal;
-        portalObject.AddComponent<Portal>().size = 2.4f;
+        var portalComponent = portalObject.AddComponent<Portal>();
+        portalComponent.size = 2.4f;
+        portalComponent.sortingOrder = -45;
 
         // The crown on its dais. It is solid, so it is something to walk around.
         if (crown != null)
@@ -224,20 +216,27 @@ public static class TowerRoofBuilder
             go.transform.localScale = Vector3.one * 0.6f;
             var sr = go.GetComponent<SpriteRenderer>();
             sr.sprite = crown;
-            sr.sortingOrder = -60;
+            sr.sortingOrder = -40;
             var box = go.GetComponent<BoxCollider2D>();
             box.size = new Vector2(3.6f, 0.8f);          // the dais only, in the sprite's own units
             box.offset = new Vector2(0f, -0.9f);
         }
 
         PlaceDragon(parent, dragon, layout);
+        SummitPopulator.Populate(parent);       // the new enemies, hazards and the Ember Ward power-up
     }
 
     // The dragon is the wizard boss's setup with a different picture: a 2D image standing at the top of the floor.
     // Walk up to it and press Z to fight. Beating it (LevelBoss) shows the congratulations screen.
     // Its attacks are still the wizard's: swap them on the Monster when the dragon's own attacks exist.
-    private static void PlaceDragon(Transform parent, Sprite sprite, Layout layout)
+    private static void PlaceDragon(Transform parent, Sprite placeholder, Layout layout)
     {
+        // The real dragon (the user's pixel art, with its fire animation and two attacks); the old picture is a fallback.
+        const string idlePath = "Assets/Art/Enemies/Dragon/Dragon_Idle.png";
+        var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(idlePath);
+        bool real = sprite != null;
+        if (!real) sprite = placeholder;
+        const float scale = 0.4f;     // the picture has a lot of empty room above the dragon for the fire
         var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(BossPrefab);
         if (prefab == null || sprite == null)
         {
@@ -251,8 +250,11 @@ public static class TowerRoofBuilder
         var dragon = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
         dragon.name = "Dragon";
         dragon.transform.SetParent(parent, false);
-        // The picture's pivot is its middle, so lift it by half its height to put its feet on the rest point.
-        dragon.transform.position = new Vector3(layout.dragonRest.x, layout.dragonRest.y + sprite.bounds.extents.y, 0f);
+        // The real picture's pivot is its feet; the placeholder's is its middle, so lift that by half its height.
+        float lift = real ? 0f : sprite.bounds.extents.y;
+        float s = real ? scale : 1f;
+        dragon.transform.localScale = new Vector3(s, s, 1f);
+        dragon.transform.position = new Vector3(layout.dragonRest.x, layout.dragonRest.y + lift, 0f);
 
         var renderer = dragon.GetComponent<SpriteRenderer>();
         renderer.sprite = sprite;
@@ -263,6 +265,10 @@ public static class TowerRoofBuilder
         so.FindProperty("monsterName").stringValue = "Dragon";
         so.FindProperty("battleSprite").objectReferenceValue = sprite;
         so.FindProperty("xpReward").intValue = 1000;
+        SerializedProperty attacks = so.FindProperty("attacks");
+        attacks.arraySize = 2;
+        attacks.GetArrayElementAtIndex(0).objectReferenceValue = SummitPopulator.Attack("DragonSkyfall");
+        attacks.GetArrayElementAtIndex(1).objectReferenceValue = SummitPopulator.Attack("DragonFlameRing");
         so.FindProperty("moneyReward").intValue = 500;
         SetLines(so.FindProperty("normalDialogue"), "* The dragon unfurls its wings above the tower.", "* Smoke curls from the dragon's nostrils.", "* The dragon watches your every move.");
         SetLines(so.FindProperty("lowHealthDialogue"), "* The dragon's wings sag.", "* Its scales are cracked and smoking.", "* The dragon refuses to fall.");
@@ -285,15 +291,37 @@ public static class TowerRoofBuilder
         interactionObject.ApplyModifiedProperties();
 
         // Press Z within reach of its feet (the wizard's trigger covers a whole room; this one is just the front).
-        float feet = -sprite.bounds.extents.y;
+        float feet = real ? 0f : -sprite.bounds.extents.y;
         var reach = dragon.GetComponent<CircleCollider2D>();
         reach.isTrigger = true;
-        reach.radius = 3.4f;
+        reach.radius = 3.4f / s;
         reach.offset = new Vector2(0f, feet);
         // A solid body at its feet, so the player stops in front of it instead of walking through.
+        foreach (BoxCollider2D old in dragon.GetComponents<BoxCollider2D>()) Object.DestroyImmediate(old);
         var body = dragon.AddComponent<BoxCollider2D>();
-        body.size = new Vector2(sprite.bounds.size.x * 0.5f, 0.9f);
-        body.offset = new Vector2(0f, feet + 0.45f);
+        body.size = real ? new Vector2(150f / 32f, 0.9f / s) : new Vector2(sprite.bounds.size.x * 0.5f, 0.9f);
+        body.offset = new Vector2(0f, feet + body.size.y * 0.5f);
+
+        if (real)
+        {
+            // Breathes fire now and then on the roof (the same animation as the battle).
+            var fire = dragon.AddComponent<BossFireAnimation>();
+            var fireObject = new SerializedObject(fire);
+            fireObject.FindProperty("idleSprite").objectReferenceValue = sprite;
+            SerializedProperty frames = fireObject.FindProperty("frames");
+            var list = new List<Sprite>();
+            for (int i = 0; i < 64; i++)
+            {
+                var frame = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Enemies/Dragon/Dragon_Fire_" + i.ToString("00") + ".png");
+                if (frame == null) break;
+                list.Add(frame);
+            }
+            frames.arraySize = list.Count;
+            for (int i = 0; i < list.Count; i++) frames.GetArrayElementAtIndex(i).objectReferenceValue = list[i];
+            fireObject.FindProperty("loopForPreview").boolValue = true;
+            fireObject.FindProperty("secondsBetweenLoops").floatValue = 4f;
+            fireObject.ApplyModifiedProperties();
+        }
     }
 
     private static void SetLines(SerializedProperty array, params string[] lines)
@@ -310,7 +338,6 @@ public static class TowerRoofBuilder
                             { -14.5f, -3.5f, 2, -0.3f }, { 12f, 8.6f, 0, -0.18f }, { -11f, 2.5f, 1, 0.15f } };
         var holder = new GameObject("Clouds");
         holder.transform.SetParent(parent, false);
-        var material = AssetDatabase.LoadAssetAtPath<Material>(MaterialPath);
         for (int i = 0; i < clouds.GetLength(0); i++)
         {
             Sprite sprite = AssetDatabase.LoadAssetAtPath<Sprite>(CloudFolder + CloudNames[(int)clouds[i, 2]] + ".png");
@@ -321,7 +348,6 @@ public static class TowerRoofBuilder
             var sr = go.GetComponent<SpriteRenderer>();
             sr.sprite = sprite;
             sr.sortingOrder = -95;
-            if (material != null) sr.sharedMaterial = material;
             var so = new SerializedObject(go.GetComponent<DriftingCloud>());
             so.FindProperty("speed").floatValue = clouds[i, 3];
             so.ApplyModifiedProperties();

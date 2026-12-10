@@ -1,0 +1,2498 @@
+fileFormatVersion: 2
+guid: 5f322b19d667e63499c7c46aa2fde50a
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -321387118649730983
+    second: TowerRoof_0
+  - first:
+      213: -7412048795703324595
+    second: TowerRoof_1
+  - first:
+      213: -710176122428604596
+    second: TowerRoof_2
+  - first:
+      213: -1054377848222759486
+    second: TowerRoof_3
+  - first:
+      213: -8849423380989931206
+    second: TowerRoof_4
+  - first:
+      213: -8464062711773218753
+    second: TowerRoof_5
+  - first:
+      213: -6647503076604024061
+    second: TowerRoof_6
+  - first:
+      213: -263952629187845944
+    second: TowerRoof_7
+  - first:
+      213: -1026922134046372420
+    second: TowerRoof_8
+  - first:
+      213: 9061577629879114802
+    second: TowerRoof_9
+  - first:
+      213: -6283758754720915814
+    second: TowerRoof_10
+  - first:
+      213: -1567579829127186972
+    second: TowerRoof_11
+  - first:
+      213: 6274581880777825542
+    second: TowerRoof_12
+  - first:
+      213: -3140002856171492341
+    second: TowerRoof_13
+  - first:
+      213: -7815716955781059964
+    second: TowerRoof_14
+  - first:
+      213: 7014012528048807055
+    second: TowerRoof_15
+  - first:
+      213: -1513865427122466638
+    second: TowerRoof_16
+  - first:
+      213: -2041435409241861532
+    second: TowerRoof_17
+  - first:
+      213: 117267525465042883
+    second: TowerRoof_18
+  - first:
+      213: -4353675865665849403
+    second: TowerRoof_19
+  - first:
+      213: 8583650500791711051
+    second: TowerRoof_20
+  - first:
+      213: 5164674460627888994
+    second: TowerRoof_21
+  - first:
+      213: 964279020618964433
+    second: TowerRoof_22
+  - first:
+      213: -7657462582532136819
+    second: TowerRoof_23
+  - first:
+      213: 8185854731915045459
+    second: TowerRoof_24
+  - first:
+      213: -1066457715759135605
+    second: TowerRoof_25
+  - first:
+      213: -523358817175238509
+    second: TowerRoof_26
+  - first:
+      213: -2387857676211522988
+    second: TowerRoof_27
+  - first:
+      213: -8696893418914843203
+    second: TowerRoof_28
+  - first:
+      213: 7246212726207860983
+    second: TowerRoof_29
+  - first:
+      213: -3473704417580632284
+    second: TowerRoof_30
+  - first:
+      213: 5735398535359535097
+    second: TowerRoof_31
+  - first:
+      213: -5644467745744233771
+    second: TowerRoof_32
+  - first:
+      213: 3444118532720390479
+    second: TowerRoof_33
+  - first:
+      213: -429155776279191123
+    second: TowerRoof_34
+  - first:
+      213: 9122521947801316136
+    second: TowerRoof_35
+  - first:
+      213: 1082601947098507602
+    second: TowerRoof_36
+  - first:
+      213: -3052802731687021817
+    second: TowerRoof_37
+  - first:
+      213: -3717793490583225884
+    second: TowerRoof_38
+  - first:
+      213: 79933149476432784
+    second: TowerRoof_39
+  - first:
+      213: -3422850701669652079
+    second: TowerRoof_40
+  - first:
+      213: -8528408636581325358
+    second: TowerRoof_41
+  - first:
+      213: -1701375535163189124
+    second: TowerRoof_42
+  - first:
+      213: 7432341488262251728
+    second: TowerRoof_43
+  - first:
+      213: 6909222285596276576
+    second: TowerRoof_44
+  - first:
+      213: 4021718658171820661
+    second: TowerRoof_45
+  - first:
+      213: -1662420347769108221
+    second: TowerRoof_46
+  - first:
+      213: -5985447128487947358
+    second: TowerRoof_47
+  - first:
+      213: 1427585563705383845
+    second: TowerRoof_48
+  - first:
+      213: -5458827214812091942
+    second: TowerRoof_49
+  - first:
+      213: 2226947905183059070
+    second: TowerRoof_50
+  - first:
+      213: 944390795793555717
+    second: TowerRoof_51
+  - first:
+      213: 6193409088017335171
+    second: TowerRoof_52
+  - first:
+      213: -6509530028462719968
+    second: TowerRoof_53
+  - first:
+      213: 3211144820591393824
+    second: TowerRoof_54
+  - first:
+      213: -1999609985643964281
+    second: TowerRoof_55
+  - first:
+      213: -6013670429615761518
+    second: TowerRoof_56
+  - first:
+      213: 7976400468921132779
+    second: TowerRoof_57
+  - first:
+      213: -7909223833162703702
+    second: TowerRoof_58
+  - first:
+      213: 2454604542158891193
+    second: TowerRoof_59
+  - first:
+      213: 6853016296261618295
+    second: TowerRoof_60
+  - first:
+      213: -5224892878286369204
+    second: TowerRoof_61
+  - first:
+      213: 4946154267031127593
+    second: TowerRoof_62
+  - first:
+      213: -5588457265856239554
+    second: TowerRoof_63
+  - first:
+      213: 3193608267241575634
+    second: TowerRoof_64
+  - first:
+      213: -2822886664231584135
+    second: TowerRoof_65
+  - first:
+      213: 410247559568396229
+    second: TowerRoof_66
+  - first:
+      213: 4454342905202625519
+    second: TowerRoof_67
+  - first:
+      213: 1861604547186024153
+    second: TowerRoof_68
+  - first:
+      213: 4865924382220631981
+    second: TowerRoof_69
+  - first:
+      213: 8862705847740495557
+    second: TowerRoof_70
+  - first:
+      213: 5782129702864242771
+    second: TowerRoof_71
+  - first:
+      213: -1993617407604581491
+    second: TowerRoof_72
+  - first:
+      213: -4666725852115553309
+    second: TowerRoof_73
+  - first:
+      213: 6276982784841732039
+    second: TowerRoof_74
+  - first:
+      213: 9171163216519010195
+    second: TowerRoof_75
+  - first:
+      213: 7359471729307256717
+    second: TowerRoof_76
+  - first:
+      213: 2263228934643557959
+    second: TowerRoof_77
+  - first:
+      213: -6278077452732883260
+    second: TowerRoof_78
+  - first:
+      213: -3266859090803042870
+    second: TowerRoof_79
+  - first:
+      213: 2396066197750457042
+    second: TowerRoof_80
+  - first:
+      213: -1013484397027597488
+    second: TowerRoof_81
+  - first:
+      213: 5868757915481979261
+    second: TowerRoof_82
+  - first:
+      213: 938195795494500920
+    second: TowerRoof_83
+  - first:
+      213: -3685597838468733510
+    second: TowerRoof_84
+  - first:
+      213: 8018777772507514197
+    second: TowerRoof_85
+  - first:
+      213: 6624129498402861994
+    second: TowerRoof_86
+  - first:
+      213: -7635198544114580613
+    second: TowerRoof_87
+  - first:
+      213: -7280332487620542080
+    second: TowerRoof_88
+  - first:
+      213: 6304225534971010534
+    second: TowerRoof_89
+  - first:
+      213: 3012276169655182232
+    second: TowerRoof_90
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: TowerRoof_0
+      rect:
+        serializedVersion: 2
+        x: 295
+        y: 227
+        width: 950
+        height: 622
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9581f7d4e143a8bf0800000000000000
+      internalID: -321387118649730983
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_1
+      rect:
+        serializedVersion: 2
+        x: 295
+        y: 23
+        width: 950
+        height: 442
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d40dd3a14ec132990800000000000000
+      internalID: -7412048795703324595
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_2
+      rect:
+        serializedVersion: 2
+        x: 303
+        y: 19
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c4fbdae4492f426f0800000000000000
+      internalID: -710176122428604596
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_3
+      rect:
+        serializedVersion: 2
+        x: 323
+        y: 15
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2c544a1fee81e51f0800000000000000
+      internalID: -1054377848222759486
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_4
+      rect:
+        serializedVersion: 2
+        x: 331
+        y: 19
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a311f0d3258803580800000000000000
+      internalID: -8849423380989931206
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_5
+      rect:
+        serializedVersion: 2
+        x: 339
+        y: 19
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f38b024eecb998a80800000000000000
+      internalID: -8464062711773218753
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_6
+      rect:
+        serializedVersion: 2
+        x: 351
+        y: 15
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 30b63bbfb235fb3a0800000000000000
+      internalID: -6647503076604024061
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_7
+      rect:
+        serializedVersion: 2
+        x: 367
+        y: 19
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8c06ab37b70465cf0800000000000000
+      internalID: -263952629187845944
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_8
+      rect:
+        serializedVersion: 2
+        x: 387
+        y: 15
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cbd0e2c82c3afb1f0800000000000000
+      internalID: -1026922134046372420
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_9
+      rect:
+        serializedVersion: 2
+        x: 395
+        y: 19
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 23c129518d031cd70800000000000000
+      internalID: 9061577629879114802
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_10
+      rect:
+        serializedVersion: 2
+        x: 403
+        y: 19
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a9edb9294ba9bc8a0800000000000000
+      internalID: -6283758754720915814
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_11
+      rect:
+        serializedVersion: 2
+        x: 415
+        y: 15
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4e57ec76376de3ae0800000000000000
+      internalID: -1567579829127186972
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_12
+      rect:
+        serializedVersion: 2
+        x: 431
+        y: 19
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 60d5dd5f9fac31750800000000000000
+      internalID: 6274581880777825542
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_13
+      rect:
+        serializedVersion: 2
+        x: 451
+        y: 15
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b0caf2ce9087c64d0800000000000000
+      internalID: -3140002856171492341
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_14
+      rect:
+        serializedVersion: 2
+        x: 459
+        y: 19
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 48a2ca196def88390800000000000000
+      internalID: -7815716955781059964
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_15
+      rect:
+        serializedVersion: 2
+        x: 467
+        y: 19
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f8c1d708b37c65160800000000000000
+      internalID: 7014012528048807055
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_16
+      rect:
+        serializedVersion: 2
+        x: 479
+        y: 15
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2b0de923a6badfae0800000000000000
+      internalID: -1513865427122466638
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_17
+      rect:
+        serializedVersion: 2
+        x: 495
+        y: 19
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4621c30bf4d5ba3e0800000000000000
+      internalID: -2041435409241861532
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_18
+      rect:
+        serializedVersion: 2
+        x: 515
+        y: 15
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3cf680f613e90a100800000000000000
+      internalID: 117267525465042883
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_19
+      rect:
+        serializedVersion: 2
+        x: 523
+        y: 19
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5c7bbcfedd2a493c0800000000000000
+      internalID: -4353675865665849403
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_20
+      rect:
+        serializedVersion: 2
+        x: 531
+        y: 19
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b453bcff6a04f1770800000000000000
+      internalID: 8583650500791711051
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_21
+      rect:
+        serializedVersion: 2
+        x: 543
+        y: 15
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 26be14eee0c9ca740800000000000000
+      internalID: 5164674460627888994
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_22
+      rect:
+        serializedVersion: 2
+        x: 559
+        y: 19
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1ddda5809aec16d00800000000000000
+      internalID: 964279020618964433
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_23
+      rect:
+        serializedVersion: 2
+        x: 579
+        y: 15
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d80a3572a5a3bb590800000000000000
+      internalID: -7657462582532136819
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_24
+      rect:
+        serializedVersion: 2
+        x: 587
+        y: 19
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 35a2fb6128ff99170800000000000000
+      internalID: 8185854731915045459
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_25
+      rect:
+        serializedVersion: 2
+        x: 595
+        y: 19
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b84c33c9b5e2331f0800000000000000
+      internalID: -1066457715759135605
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_26
+      rect:
+        serializedVersion: 2
+        x: 607
+        y: 15
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 398833cbde7acb8f0800000000000000
+      internalID: -523358817175238509
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_27
+      rect:
+        serializedVersion: 2
+        x: 623
+        y: 19
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 452f83b4810acded0800000000000000
+      internalID: -2387857676211522988
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_28
+      rect:
+        serializedVersion: 2
+        x: 643
+        y: 15
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: db5f52c738d6e4780800000000000000
+      internalID: -8696893418914843203
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_29
+      rect:
+        serializedVersion: 2
+        x: 651
+        y: 19
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7f0d8881518bf8460800000000000000
+      internalID: 7246212726207860983
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_30
+      rect:
+        serializedVersion: 2
+        x: 659
+        y: 19
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 427b6679c3ceacfc0800000000000000
+      internalID: -3473704417580632284
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_31
+      rect:
+        serializedVersion: 2
+        x: 671
+        y: 15
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9f79669949a389f40800000000000000
+      internalID: 5735398535359535097
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_32
+      rect:
+        serializedVersion: 2
+        x: 687
+        y: 19
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5dad3ccad72daa1b0800000000000000
+      internalID: -5644467745744233771
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_33
+      rect:
+        serializedVersion: 2
+        x: 707
+        y: 15
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f41732bce87fbcf20800000000000000
+      internalID: 3444118532720390479
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_34
+      rect:
+        serializedVersion: 2
+        x: 715
+        y: 19
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: da1629168155b0af0800000000000000
+      internalID: -429155776279191123
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_35
+      rect:
+        serializedVersion: 2
+        x: 723
+        y: 19
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 82be66ad065b99e70800000000000000
+      internalID: 9122521947801316136
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_36
+      rect:
+        serializedVersion: 2
+        x: 735
+        y: 15
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 259e3f92cbc260f00800000000000000
+      internalID: 1082601947098507602
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_37
+      rect:
+        serializedVersion: 2
+        x: 751
+        y: 19
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 703f378071442a5d0800000000000000
+      internalID: -3052802731687021817
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_38
+      rect:
+        serializedVersion: 2
+        x: 771
+        y: 15
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4e9f68d948eb76cc0800000000000000
+      internalID: -3717793490583225884
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_39
+      rect:
+        serializedVersion: 2
+        x: 779
+        y: 19
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 09b2254a6cafb1100800000000000000
+      internalID: 79933149476432784
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_40
+      rect:
+        serializedVersion: 2
+        x: 787
+        y: 19
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 199a8cffb679f70d0800000000000000
+      internalID: -3422850701669652079
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_41
+      rect:
+        serializedVersion: 2
+        x: 799
+        y: 15
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2d5523dc78105a980800000000000000
+      internalID: -8528408636581325358
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_42
+      rect:
+        serializedVersion: 2
+        x: 815
+        y: 19
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c78de0d07ff7368e0800000000000000
+      internalID: -1701375535163189124
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_43
+      rect:
+        serializedVersion: 2
+        x: 835
+        y: 15
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0d40541943bf42760800000000000000
+      internalID: 7432341488262251728
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_44
+      rect:
+        serializedVersion: 2
+        x: 843
+        y: 19
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 067bd27ef0d72ef50800000000000000
+      internalID: 6909222285596276576
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_45
+      rect:
+        serializedVersion: 2
+        x: 851
+        y: 19
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 57a54e6cfc300d730800000000000000
+      internalID: 4021718658171820661
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_46
+      rect:
+        serializedVersion: 2
+        x: 863
+        y: 15
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 30947d76085ede8e0800000000000000
+      internalID: -1662420347769108221
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_47
+      rect:
+        serializedVersion: 2
+        x: 879
+        y: 19
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2a318948c8b6feca0800000000000000
+      internalID: -5985447128487947358
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_48
+      rect:
+        serializedVersion: 2
+        x: 899
+        y: 15
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5ab922ba18dcfc310800000000000000
+      internalID: 1427585563705383845
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_49
+      rect:
+        serializedVersion: 2
+        x: 907
+        y: 19
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ad9e3eaf1995e34b0800000000000000
+      internalID: -5458827214812091942
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_50
+      rect:
+        serializedVersion: 2
+        x: 915
+        y: 19
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e7c8cb52255b7ee10800000000000000
+      internalID: 2226947905183059070
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_51
+      rect:
+        serializedVersion: 2
+        x: 927
+        y: 15
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5016c68dc662b1d00800000000000000
+      internalID: 944390795793555717
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_52
+      rect:
+        serializedVersion: 2
+        x: 943
+        y: 19
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 38303ff50c863f550800000000000000
+      internalID: 6193409088017335171
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_53
+      rect:
+        serializedVersion: 2
+        x: 963
+        y: 15
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 02cbdb69de089a5a0800000000000000
+      internalID: -6509530028462719968
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_54
+      rect:
+        serializedVersion: 2
+        x: 971
+        y: 19
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 02c7fa17337409c20800000000000000
+      internalID: 3211144820591393824
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_55
+      rect:
+        serializedVersion: 2
+        x: 979
+        y: 19
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7881e5cff45ff34e0800000000000000
+      internalID: -1999609985643964281
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_56
+      rect:
+        serializedVersion: 2
+        x: 991
+        y: 15
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2975b762b962b8ca0800000000000000
+      internalID: -6013670429615761518
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_57
+      rect:
+        serializedVersion: 2
+        x: 1007
+        y: 19
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: be6ad4837fdd1be60800000000000000
+      internalID: 7976400468921132779
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_58
+      rect:
+        serializedVersion: 2
+        x: 1027
+        y: 15
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aac984f14dacc3290800000000000000
+      internalID: -7909223833162703702
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_59
+      rect:
+        serializedVersion: 2
+        x: 1035
+        y: 19
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9b8e07773d1801220800000000000000
+      internalID: 2454604542158891193
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_60
+      rect:
+        serializedVersion: 2
+        x: 1043
+        y: 19
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 77a03aa330eca1f50800000000000000
+      internalID: 6853016296261618295
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_61
+      rect:
+        serializedVersion: 2
+        x: 1055
+        y: 15
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c4ec5402c937d77b0800000000000000
+      internalID: -5224892878286369204
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_62
+      rect:
+        serializedVersion: 2
+        x: 1071
+        y: 19
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9264caa991544a440800000000000000
+      internalID: 4946154267031127593
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_63
+      rect:
+        serializedVersion: 2
+        x: 1091
+        y: 15
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e382032c9bfc172b0800000000000000
+      internalID: -5588457265856239554
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_64
+      rect:
+        serializedVersion: 2
+        x: 1099
+        y: 19
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2d45fa07cc9f15c20800000000000000
+      internalID: 3193608267241575634
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_65
+      rect:
+        serializedVersion: 2
+        x: 1107
+        y: 19
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 97ef941098713d8d0800000000000000
+      internalID: -2822886664231584135
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_66
+      rect:
+        serializedVersion: 2
+        x: 1119
+        y: 15
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5cf8b0a5bfd71b500800000000000000
+      internalID: 410247559568396229
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_67
+      rect:
+        serializedVersion: 2
+        x: 1135
+        y: 19
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: feb426ca54101dd30800000000000000
+      internalID: 4454342905202625519
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_68
+      rect:
+        serializedVersion: 2
+        x: 1155
+        y: 15
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9de5643f87fb5d910800000000000000
+      internalID: 1861604547186024153
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_69
+      rect:
+        serializedVersion: 2
+        x: 1163
+        y: 19
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: daf3c22e17c378340800000000000000
+      internalID: 4865924382220631981
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_70
+      rect:
+        serializedVersion: 2
+        x: 1171
+        y: 19
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5c6795b0308aefa70800000000000000
+      internalID: 8862705847740495557
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_71
+      rect:
+        serializedVersion: 2
+        x: 1183
+        y: 15
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 358457864504e3050800000000000000
+      internalID: 5782129702864242771
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_72
+      rect:
+        serializedVersion: 2
+        x: 1199
+        y: 19
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d8b91b9c78f3554e0800000000000000
+      internalID: -1993617407604581491
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_73
+      rect:
+        serializedVersion: 2
+        x: 1219
+        y: 15
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3e3358810957c3fb0800000000000000
+      internalID: -4666725852115553309
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_74
+      rect:
+        serializedVersion: 2
+        x: 1227
+        y: 19
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7cfcbbff5925c1750800000000000000
+      internalID: 6276982784841732039
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_75
+      rect:
+        serializedVersion: 2
+        x: 1235
+        y: 19
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3979eb1ca54864f70800000000000000
+      internalID: 9171163216519010195
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_76
+      rect:
+        serializedVersion: 2
+        x: 307
+        y: 11
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d8783efab88122660800000000000000
+      internalID: 7359471729307256717
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_77
+      rect:
+        serializedVersion: 2
+        x: 371
+        y: 11
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 746a0d699ba986f10800000000000000
+      internalID: 2263228934643557959
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_78
+      rect:
+        serializedVersion: 2
+        x: 435
+        y: 11
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4ce9775c1d9cfd8a0800000000000000
+      internalID: -6278077452732883260
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_79
+      rect:
+        serializedVersion: 2
+        x: 499
+        y: 11
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ac5dd6927f8c9a2d0800000000000000
+      internalID: -3266859090803042870
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_80
+      rect:
+        serializedVersion: 2
+        x: 563
+        y: 11
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2d2ac3f0389804120800000000000000
+      internalID: 2396066197750457042
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_81
+      rect:
+        serializedVersion: 2
+        x: 627
+        y: 11
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 053e4c18f416fe1f0800000000000000
+      internalID: -1013484397027597488
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_82
+      rect:
+        serializedVersion: 2
+        x: 691
+        y: 11
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d79b019ea34027150800000000000000
+      internalID: 5868757915481979261
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_83
+      rect:
+        serializedVersion: 2
+        x: 755
+        y: 11
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 83af630fa14250d00800000000000000
+      internalID: 938195795494500920
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_84
+      rect:
+        serializedVersion: 2
+        x: 819
+        y: 11
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ab5af150b402adcc0800000000000000
+      internalID: -3685597838468733510
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_85
+      rect:
+        serializedVersion: 2
+        x: 883
+        y: 11
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 555cb1716eb684f60800000000000000
+      internalID: 8018777772507514197
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_86
+      rect:
+        serializedVersion: 2
+        x: 947
+        y: 11
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aa33d72cea2adeb50800000000000000
+      internalID: 6624129498402861994
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_87
+      rect:
+        serializedVersion: 2
+        x: 1011
+        y: 11
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b73887c80635a0690800000000000000
+      internalID: -7635198544114580613
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_88
+      rect:
+        serializedVersion: 2
+        x: 1075
+        y: 11
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 08144a4ec2017fa90800000000000000
+      internalID: -7280332487620542080
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_89
+      rect:
+        serializedVersion: 2
+        x: 1139
+        y: 11
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6edd4eb09bb1d7750800000000000000
+      internalID: 6304225534971010534
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TowerRoof_90
+      rect:
+        serializedVersion: 2
+        x: 1203
+        y: 11
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 893eba17731cdc920800000000000000
+      internalID: 3012276169655182232
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      TowerRoof_0: -321387118649730983
+      TowerRoof_1: -7412048795703324595
+      TowerRoof_10: -6283758754720915814
+      TowerRoof_11: -1567579829127186972
+      TowerRoof_12: 6274581880777825542
+      TowerRoof_13: -3140002856171492341
+      TowerRoof_14: -7815716955781059964
+      TowerRoof_15: 7014012528048807055
+      TowerRoof_16: -1513865427122466638
+      TowerRoof_17: -2041435409241861532
+      TowerRoof_18: 117267525465042883
+      TowerRoof_19: -4353675865665849403
+      TowerRoof_2: -710176122428604596
+      TowerRoof_20: 8583650500791711051
+      TowerRoof_21: 5164674460627888994
+      TowerRoof_22: 964279020618964433
+      TowerRoof_23: -7657462582532136819
+      TowerRoof_24: 8185854731915045459
+      TowerRoof_25: -1066457715759135605
+      TowerRoof_26: -523358817175238509
+      TowerRoof_27: -2387857676211522988
+      TowerRoof_28: -8696893418914843203
+      TowerRoof_29: 7246212726207860983
+      TowerRoof_3: -1054377848222759486
+      TowerRoof_30: -3473704417580632284
+      TowerRoof_31: 5735398535359535097
+      TowerRoof_32: -5644467745744233771
+      TowerRoof_33: 3444118532720390479
+      TowerRoof_34: -429155776279191123
+      TowerRoof_35: 9122521947801316136
+      TowerRoof_36: 1082601947098507602
+      TowerRoof_37: -3052802731687021817
+      TowerRoof_38: -3717793490583225884
+      TowerRoof_39: 79933149476432784
+      TowerRoof_4: -8849423380989931206
+      TowerRoof_40: -3422850701669652079
+      TowerRoof_41: -8528408636581325358
+      TowerRoof_42: -1701375535163189124
+      TowerRoof_43: 7432341488262251728
+      TowerRoof_44: 6909222285596276576
+      TowerRoof_45: 4021718658171820661
+      TowerRoof_46: -1662420347769108221
+      TowerRoof_47: -5985447128487947358
+      TowerRoof_48: 1427585563705383845
+      TowerRoof_49: -5458827214812091942
+      TowerRoof_5: -8464062711773218753
+      TowerRoof_50: 2226947905183059070
+      TowerRoof_51: 944390795793555717
+      TowerRoof_52: 6193409088017335171
+      TowerRoof_53: -6509530028462719968
+      TowerRoof_54: 3211144820591393824
+      TowerRoof_55: -1999609985643964281
+      TowerRoof_56: -6013670429615761518
+      TowerRoof_57: 7976400468921132779
+      TowerRoof_58: -7909223833162703702
+      TowerRoof_59: 2454604542158891193
+      TowerRoof_6: -6647503076604024061
+      TowerRoof_60: 6853016296261618295
+      TowerRoof_61: -5224892878286369204
+      TowerRoof_62: 4946154267031127593
+      TowerRoof_63: -5588457265856239554
+      TowerRoof_64: 3193608267241575634
+      TowerRoof_65: -2822886664231584135
+      TowerRoof_66: 410247559568396229
+      TowerRoof_67: 4454342905202625519
+      TowerRoof_68: 1861604547186024153
+      TowerRoof_69: 4865924382220631981
+      TowerRoof_7: -263952629187845944
+      TowerRoof_70: 8862705847740495557
+      TowerRoof_71: 5782129702864242771
+      TowerRoof_72: -1993617407604581491
+      TowerRoof_73: -4666725852115553309
+      TowerRoof_74: 6276982784841732039
+      TowerRoof_75: 9171163216519010195
+      TowerRoof_76: 7359471729307256717
+      TowerRoof_77: 2263228934643557959
+      TowerRoof_78: -6278077452732883260
+      TowerRoof_79: -3266859090803042870
+      TowerRoof_8: -1026922134046372420
+      TowerRoof_80: 2396066197750457042
+      TowerRoof_81: -1013484397027597488
+      TowerRoof_82: 5868757915481979261
+      TowerRoof_83: 938195795494500920
+      TowerRoof_84: -3685597838468733510
+      TowerRoof_85: 8018777772507514197
+      TowerRoof_86: 6624129498402861994
+      TowerRoof_87: -7635198544114580613
+      TowerRoof_88: -7280332487620542080
+      TowerRoof_89: 6304225534971010534
+      TowerRoof_9: 9061577629879114802
+      TowerRoof_90: 3012276169655182232
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

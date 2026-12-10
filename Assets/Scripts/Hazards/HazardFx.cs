@@ -1,0 +1,108 @@
+using TMPro;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+/// <summary>Shared pieces for the Tower Summit hazards: tiny pixel pictures, and one way to hurt the player.</summary>
+public static class HazardFx
+{
+    private static Sprite square, ring;
+
+    public static Sprite Square
+    {
+        get
+        {
+            if (square == null)
+            {
+                var t = new Texture2D(1, 1) { filterMode = FilterMode.Point, hideFlags = HideFlags.HideAndDontSave };
+                t.SetPixel(0, 0, Color.white);
+                t.Apply();
+                square = Sprite.Create(t, new Rect(0, 0, 1, 1), new Vector2(0.5f, 0.5f), 1f);
+                square.hideFlags = HideFlags.HideAndDontSave;
+            }
+            return square;
+        }
+    }
+
+    /// <summary>A thin white ring, one world unit across, to tint.</summary>
+    public static Sprite Ring
+    {
+        get
+        {
+            if (ring == null)
+            {
+                const int size = 32;
+                var t = new Texture2D(size, size, TextureFormat.RGBA32, false)
+                { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave };
+                float c = (size - 1) * 0.5f;
+                for (int y = 0; y < size; y++)
+                    for (int x = 0; x < size; x++)
+                    {
+                        float d = Mathf.Sqrt((x - c) * (x - c) + (y - c) * (y - c));
+                        Color col = d > 15.5f ? Color.clear : d > 14f ? new Color32(12, 12, 17, 255) : d > 11.5f ? Color.white
+                                  : d > 10f ? new Color32(12, 12, 17, 255) : Color.clear;
+                        t.SetPixel(x, y, col);
+                    }
+                t.Apply();
+                ring = Sprite.Create(t, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), size);
+                ring.hideFlags = HideFlags.HideAndDontSave;
+            }
+            return ring;
+        }
+    }
+
+    public static SpriteRenderer Make(Transform parent, string name, Sprite sprite, Color color, int order)
+    {
+        var go = new GameObject(name, typeof(SpriteRenderer));
+        go.transform.SetParent(parent, false);
+        var sr = go.GetComponent<SpriteRenderer>();
+        sr.sprite = sprite;
+        sr.color = color;
+        sr.sortingOrder = order;
+        return sr;
+    }
+
+    /// <summary>
+    /// Damages the player the way the other traps do (popup, game over on death). An Ember Ward blocks it instead.
+    /// Returns true if damage was dealt.
+    /// </summary>
+    public static bool Hurt(Player player, int damage, Color popupColor)
+    {
+        if (player == null || player.Stats == null || player.Stats.CurrentHP <= 0 || damage <= 0) return false;
+        HitShield shield = player.GetComponent<HitShield>();
+        if (shield != null && shield.TryAbsorb()) return false;
+
+        int before = player.Stats.CurrentHP;
+        player.Stats.TakeDamage(damage);
+        DamagePopup.Spawn(player.transform.position + Vector3.up * 1.1f, "-" + (before - player.Stats.CurrentHP),
+            popupColor, null, 400);
+
+        if (player.Stats.CurrentHP > 0) return true;
+        var movement = player.GetComponent<PlayerMovement>();
+        if (movement != null) movement.enabled = false;
+        string scene = "Game Over";
+        if (Application.CanStreamedLevelBeLoaded(scene))
+        {
+            GameOverController.RetrySceneName = player.gameObject.scene.name;
+            Time.timeScale = 1f;
+            SceneManager.LoadScene(scene);
+        }
+        return true;
+    }
+
+    /// <summary>Moves the player without fighting PlayerMovement (which sets velocity every physics step).</summary>
+    public static void Nudge(Player player, Vector2 delta)
+    {
+        Rigidbody2D body = player.GetComponent<Rigidbody2D>();
+        if (body != null) body.position += delta;
+        else player.transform.position += (Vector3)delta;
+    }
+
+    /// <summary>True while the player is in the middle of a battle or has no control, so hazards should pause.</summary>
+    public static bool PlayerBusy(Player player, BattleManager battle)
+    {
+        if (player == null || player.Stats == null || player.Stats.CurrentHP <= 0) return true;
+        if (battle != null && battle.IsInBattle) return true;
+        PlayerMovement movement = player.GetComponent<PlayerMovement>();
+        return movement != null && !movement.isActiveAndEnabled;
+    }
+}
