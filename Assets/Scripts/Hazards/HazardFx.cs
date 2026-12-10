@@ -24,6 +24,34 @@ public static class HazardFx
     }
 
     /// <summary>A thin white ring, one world unit across, to tint.</summary>
+    private static Sprite thinRing;
+
+    /// <summary>A fine, one-pixel-band ring for big range markers (the shield uses the chunkier Ring).</summary>
+    public static Sprite ThinRing
+    {
+        get
+        {
+            if (thinRing == null)
+            {
+                const int size = 128;
+                var t = new Texture2D(size, size, TextureFormat.RGBA32, false)
+                { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave };
+                float c = (size - 1) * 0.5f;
+                for (int y = 0; y < size; y++)
+                    for (int x = 0; x < size; x++)
+                    {
+                        float d = Mathf.Sqrt((x - c) * (x - c) + (y - c) * (y - c));
+                        Color col = d > 63.5f ? Color.clear : d > 62f ? new Color32(12, 12, 17, 255) : d > 60f ? Color.white : d > 58.5f ? new Color32(12, 12, 17, 255) : Color.clear;
+                        t.SetPixel(x, y, col);
+                    }
+                t.Apply();
+                thinRing = Sprite.Create(t, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), size);
+                thinRing.hideFlags = HideFlags.HideAndDontSave;
+            }
+            return thinRing;
+        }
+    }
+
     public static Sprite Ring
     {
         get

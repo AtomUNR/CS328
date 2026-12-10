@@ -59,12 +59,9 @@ public static class SummitPopulator
     {
         Setup();
         var player = Object.FindAnyObjectByType<Player>();
-        float personHeight = 1.5f;
-        if (player != null)
-        {
-            var renderer = player.GetComponentInChildren<SpriteRenderer>();
-            if (renderer != null) personHeight = Mathf.Max(1f, renderer.bounds.size.y);
-        }
+        // The scene's player is only a placeholder square while editing (its real art is set at runtime),
+        // so size acolytes from the player's real in-game visible height: about 2.25 world units.
+        float personHeight = 2.25f;
 
         var holder = new GameObject("Summit");
         holder.transform.SetParent(parent, false);

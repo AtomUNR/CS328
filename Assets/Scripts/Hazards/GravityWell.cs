@@ -27,7 +27,7 @@ public sealed class GravityWell : MonoBehaviour
         player = FindAnyObjectByType<Player>();
         battle = FindAnyObjectByType<BattleManager>();
         body = GetComponentInChildren<SpriteRenderer>();
-        field = HazardFx.Make(transform, "WellField", HazardFx.Ring, new Color(Violet.r, Violet.g, Violet.b, 0.35f), (body != null ? body.sortingOrder : 0) - 1);
+        field = HazardFx.Make(transform, "WellField", HazardFx.ThinRing, new Color(Violet.r, Violet.g, Violet.b, 0.55f), (body != null ? body.sortingOrder : 0) - 1);
         field.transform.localScale = Vector3.one * fieldRadius * 2f / Mathf.Max(0.0001f, transform.lossyScale.x);
     }
 
