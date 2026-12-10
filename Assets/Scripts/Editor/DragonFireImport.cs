@@ -18,7 +18,7 @@ public static class DragonFireImport
         int count = 0;
         foreach (string path in Directory.GetFiles(Folder, "Dragon_*.png"))
         {
-            string assetPath = path.Replace('\', '/');
+            string assetPath = path.Replace(Path.DirectorySeparatorChar, '/');
             if (assetPath.EndsWith("Dragon_Fire_Sheet.png")) continue;      // the sheet is only for looking at
             var importer = AssetImporter.GetAtPath(assetPath) as TextureImporter;
             if (importer == null) continue;
