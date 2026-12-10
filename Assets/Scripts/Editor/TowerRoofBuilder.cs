@@ -10,11 +10,12 @@ using UnityEngine.SceneManagement;
 /// Builds the "Tower Roof" scene the same way First Level is made: one big painted background image, with the
 /// collisions and everything else added on top of it.
 ///
-///   background   Assets/Art/Levels/TowerRoof.png (painted by Tools/Tiles/generate_roof_art.py): a round castle
-///                roof with a ring of battlements (the stone guards) all the way round
-///   collisions   one ring collider that follows the battlements, sizes read from TowerRoof_layout.txt
-///   on top       the arrival portal (where the wizard's portal leads), the crown on its dais, and an empty
-///                "DragonRestPoint" where the dragon's feet go (the dragon is not built here)
+///   background   Assets/Art/Levels/TowerRoof*.png (painted by Tools/Tiles/generate_roof_art.py), seen from the
+///                front and above (2.5D): a night sky, small drifting clouds, the round castle roof with its ring
+///                of battlements, and a front layer (the near wall) drawn over the player
+///   collisions   an ellipse of floor to walk on, sizes read from TowerRoof_layout.txt
+///   on top       the arrival portal (where the wizard's portal leads), the crown on its dais, and the dragon: a
+///                2D image at the top of the roof that you walk up to and press Z, like the wizard boss
 ///
 /// The scene starts as a copy of First Level, so the player, camera follow, battle HUD and audio are already
 /// wired; the old maps, enemies and traps are removed. First Level itself is never touched.
@@ -26,12 +27,15 @@ public static class TowerRoofBuilder
     public const string ScenePath = "Assets/Scenes/Tower Roof.unity";
     private const string SourceScenePath = "Assets/Scenes/First Level.unity";
     private const string MapPng = "Assets/Art/Levels/TowerRoof.png";
+    private const string FrontPng = "Assets/Art/Levels/TowerRoof_front.png";
     private const string SkyPng = "Assets/Art/Levels/TowerRoof_sky.png";
     private const string CloudFolder = "Assets/Art/Levels/TowerRoof/";
+    private const string DragonPng = "Assets/Art/Levels/TowerRoof/dragon.png";
+    private const string BossPrefab = "Assets/Prefabs/Enemies/BOSS.prefab";
+    private static readonly string[] CloudNames = { "cloud_a", "cloud_b", "cloud_c" };
     private const string LayoutText = "Assets/Art/Levels/TowerRoof_layout.txt";
     private const string CrownPng = "Assets/Art/Levels/TowerRoof/crown_pedestal.png";
     private const string MaterialPath = "Assets/Art/Levels/TowerRoof_Unlit.mat";
-    private static readonly string[] CloudNames = { "cloud_a", "cloud_b", "cloud_c" };
     private const string MapName = "TowerRoofMap";
 
     // Sizes and positions, in world units from the middle of the picture. They are written by
@@ -81,13 +85,16 @@ public static class TowerRoofBuilder
 
         AssetDatabase.Refresh();
         ImportSprite(MapPng, 100f);
+        ImportSprite(FrontPng, 100f);
         ImportSprite(SkyPng, 100f);
+        ImportSprite(DragonPng, 64f);
         foreach (string cloudName in CloudNames) ImportSprite(CloudFolder + cloudName + ".png", 100f);
         ImportSprite(CrownPng, 20f);
         Sprite background = AssetDatabase.LoadAssetAtPath<Sprite>(MapPng);
         Sprite crown = AssetDatabase.LoadAssetAtPath<Sprite>(CrownPng);
+        Sprite front = AssetDatabase.LoadAssetAtPath<Sprite>(FrontPng);
         Sprite sky = AssetDatabase.LoadAssetAtPath<Sprite>(SkyPng);
-        if (background == null || sky == null) return "Could not load " + MapPng;
+        if (background == null || front == null || sky == null) return "Could not load " + MapPng;
 
         if (!File.Exists(ScenePath)) AssetDatabase.CopyAsset(SourceScenePath, ScenePath);
         Scene scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
@@ -97,10 +104,11 @@ public static class TowerRoofBuilder
         Layout layout = Layout.Load(LayoutText);
         var map = new GameObject(MapName);
         SpriteRenderer backgroundRenderer = BuildBackground(map.transform, sky, layout, "Sky", -100);
-        BuildBackground(map.transform, background, layout, "Roof", -90);
         BuildClouds(map.transform);
+        BuildBackground(map.transform, background, layout, "Roof", -90);
+        BuildBackground(map.transform, front, layout, "NearWall", 100);
         BuildCollisions(map.transform, layout);
-        PlaceScenery(map.transform, crown, layout);
+        PlaceScenery(map.transform, crown, AssetDatabase.LoadAssetAtPath<Sprite>(DragonPng), layout);
 
         Vector3 start = layout.portal;
         MovePlayer(start);
@@ -177,8 +185,8 @@ public static class TowerRoofBuilder
         return renderer;
     }
 
-    // One collider that is solid everywhere except an ellipse (a circle here): the roof floor the player can stand
-    // on. It keeps the player inside the wall.
+    // One collider that is solid everywhere except an ellipse: the part of the floor the player can stand on
+    // (the picture's floor, minus the band at the front that the near wall hides). Keeps the player on the roof.
     private static void BuildCollisions(Transform parent, Layout layout)
     {
         var holder = new GameObject("Collisions", typeof(PolygonCollider2D));
@@ -197,35 +205,9 @@ public static class TowerRoofBuilder
         poly.SetPath(1, hole);
     }
 
-    // Small clouds drifting past in the sky, behind the roof but in front of the sky picture.
-    private static void BuildClouds(Transform parent)
-    {
-        // x, y, which cloud, speed (negative drifts left)
-        float[,] clouds = { { -14f, 7f, 0, 0.35f }, { -3f, 8.4f, 1, 0.2f }, { 12f, 6.2f, 2, 0.28f }, { 15f, -2f, 1, -0.22f },
-                            { -13f, -4.5f, 2, -0.3f }, { 3f, -8f, 0, 0.25f }, { -8f, 2.5f, 1, 0.15f }, { 9f, 9f, 0, -0.18f } };
-        var holder = new GameObject("Clouds");
-        holder.transform.SetParent(parent, false);
-        for (int i = 0; i < clouds.GetLength(0); i++)
-        {
-            Sprite sprite = AssetDatabase.LoadAssetAtPath<Sprite>(CloudFolder + CloudNames[(int)clouds[i, 2]] + ".png");
-            if (sprite == null) continue;
-            var go = new GameObject("Cloud" + i, typeof(SpriteRenderer), typeof(DriftingCloud));
-            go.transform.SetParent(holder.transform, false);
-            go.transform.position = new Vector3(clouds[i, 0], clouds[i, 1], 0f);
-            var sr = go.GetComponent<SpriteRenderer>();
-            sr.sprite = sprite;
-            sr.sortingOrder = -95;
-            var material = AssetDatabase.LoadAssetAtPath<Material>(MaterialPath);
-            if (material != null) sr.sharedMaterial = material;
-            var so = new SerializedObject(go.GetComponent<DriftingCloud>());
-            so.FindProperty("speed").floatValue = clouds[i, 3];
-            so.ApplyModifiedProperties();
-        }
-    }
-
     // ------------------------------------------------------------------------------------------ on top
 
-    private static void PlaceScenery(Transform parent, Sprite crown, Layout layout)
+    private static void PlaceScenery(Transform parent, Sprite crown, Sprite dragon, Layout layout)
     {
         // The arrival portal: scenery only (no destination). The wizard's portal leads here.
         var portalObject = new GameObject("ArrivalPortal");
@@ -248,11 +230,102 @@ public static class TowerRoofBuilder
             box.offset = new Vector2(0f, -0.9f);
         }
 
-        // Where the dragon's feet rest. The dragon itself is not part of this scene yet: put it here, with
-        // a LevelBoss component so beating it shows the congratulations screen.
-        var rest = new GameObject("DragonRestPoint");
-        rest.transform.SetParent(parent, false);
-        rest.transform.position = layout.dragonRest;
+        PlaceDragon(parent, dragon, layout);
+    }
+
+    // The dragon is the wizard boss's setup with a different picture: a 2D image standing at the top of the floor.
+    // Walk up to it and press Z to fight. Beating it (LevelBoss) shows the congratulations screen.
+    // Its attacks are still the wizard's: swap them on the Monster when the dragon's own attacks exist.
+    private static void PlaceDragon(Transform parent, Sprite sprite, Layout layout)
+    {
+        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(BossPrefab);
+        if (prefab == null || sprite == null)
+        {
+            var rest = new GameObject("DragonRestPoint");
+            rest.transform.SetParent(parent, false);
+            rest.transform.position = layout.dragonRest;
+            Debug.LogWarning("Tower Roof: no dragon placed (missing " + (prefab == null ? BossPrefab : DragonPng) + ").");
+            return;
+        }
+
+        var dragon = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+        dragon.name = "Dragon";
+        dragon.transform.SetParent(parent, false);
+        // The picture's pivot is its middle, so lift it by half its height to put its feet on the rest point.
+        dragon.transform.position = new Vector3(layout.dragonRest.x, layout.dragonRest.y + sprite.bounds.extents.y, 0f);
+
+        var renderer = dragon.GetComponent<SpriteRenderer>();
+        renderer.sprite = sprite;
+        renderer.sortingOrder = -10;
+
+        var monster = dragon.GetComponent<Monster>();
+        var so = new SerializedObject(monster);
+        so.FindProperty("monsterName").stringValue = "Dragon";
+        so.FindProperty("battleSprite").objectReferenceValue = sprite;
+        so.FindProperty("xpReward").intValue = 1000;
+        so.FindProperty("moneyReward").intValue = 500;
+        SetLines(so.FindProperty("normalDialogue"), "* The dragon unfurls its wings above the tower.", "* Smoke curls from the dragon's nostrils.", "* The dragon watches your every move.");
+        SetLines(so.FindProperty("lowHealthDialogue"), "* The dragon's wings sag.", "* Its scales are cracked and smoking.", "* The dragon refuses to fall.");
+        SetLines(so.FindProperty("defeatedDialogue"), "* The dragon crashes onto the roof.", "* Its fire goes out.");
+        so.ApplyModifiedProperties();
+
+        foreach (CharacterStats stats in dragon.GetComponents<CharacterStats>())
+        {
+            var statsObject = new SerializedObject(stats);
+            statsObject.FindProperty("maxHP").intValue = 200;
+            statsObject.ApplyModifiedProperties();
+        }
+        if (dragon.GetComponent<LevelBoss>() == null) dragon.AddComponent<LevelBoss>();
+
+        var interaction = dragon.GetComponent<BattleInteraction>();
+        var interactionObject = new SerializedObject(interaction);
+        interactionObject.FindProperty("battleManager").objectReferenceValue = Object.FindAnyObjectByType<BattleManager>();
+        interactionObject.FindProperty("player").objectReferenceValue = Object.FindAnyObjectByType<Player>();
+        interactionObject.FindProperty("monster").objectReferenceValue = monster;
+        interactionObject.ApplyModifiedProperties();
+
+        // Press Z within reach of its feet (the wizard's trigger covers a whole room; this one is just the front).
+        float feet = -sprite.bounds.extents.y;
+        var reach = dragon.GetComponent<CircleCollider2D>();
+        reach.isTrigger = true;
+        reach.radius = 3.4f;
+        reach.offset = new Vector2(0f, feet);
+        // A solid body at its feet, so the player stops in front of it instead of walking through.
+        var body = dragon.AddComponent<BoxCollider2D>();
+        body.size = new Vector2(sprite.bounds.size.x * 0.5f, 0.9f);
+        body.offset = new Vector2(0f, feet + 0.45f);
+    }
+
+    private static void SetLines(SerializedProperty array, params string[] lines)
+    {
+        array.arraySize = lines.Length;
+        for (int i = 0; i < lines.Length; i++) array.GetArrayElementAtIndex(i).stringValue = lines[i];
+    }
+
+    // Small clouds drifting past in the sky, behind the tower but in front of the sky picture.
+    private static void BuildClouds(Transform parent)
+    {
+        // x, y, which cloud, speed (negative drifts left)
+        float[,] clouds = { { -14f, 7f, 0, 0.35f }, { -3f, 8.4f, 1, 0.2f }, { 13f, 6.2f, 2, 0.28f }, { 15.5f, -1f, 1, -0.22f },
+                            { -14.5f, -3.5f, 2, -0.3f }, { 12f, 8.6f, 0, -0.18f }, { -11f, 2.5f, 1, 0.15f } };
+        var holder = new GameObject("Clouds");
+        holder.transform.SetParent(parent, false);
+        var material = AssetDatabase.LoadAssetAtPath<Material>(MaterialPath);
+        for (int i = 0; i < clouds.GetLength(0); i++)
+        {
+            Sprite sprite = AssetDatabase.LoadAssetAtPath<Sprite>(CloudFolder + CloudNames[(int)clouds[i, 2]] + ".png");
+            if (sprite == null) continue;
+            var go = new GameObject("Cloud" + i, typeof(SpriteRenderer), typeof(DriftingCloud));
+            go.transform.SetParent(holder.transform, false);
+            go.transform.position = new Vector3(clouds[i, 0], clouds[i, 1], 0f);
+            var sr = go.GetComponent<SpriteRenderer>();
+            sr.sprite = sprite;
+            sr.sortingOrder = -95;
+            if (material != null) sr.sharedMaterial = material;
+            var so = new SerializedObject(go.GetComponent<DriftingCloud>());
+            so.FindProperty("speed").floatValue = clouds[i, 3];
+            so.ApplyModifiedProperties();
+        }
     }
 
     // ------------------------------------------------------------------------------------------ player / camera / music
@@ -279,14 +352,13 @@ public static class TowerRoofBuilder
         cam.transform.position = new Vector3(start.x, start.y, cam.transform.position.z);
     }
 
-    // The roof is outdoors, and the dragon is not here yet: no interior music zone, no boss theme.
+    // The roof is outdoors: no interior music zone. The boss theme stays, for the dragon.
     private static void ConfigureMusic()
     {
         GameMusic music = Object.FindAnyObjectByType<GameMusic>();
         if (music == null) return;
         var so = new SerializedObject(music);
         so.FindProperty("interiorBackground").objectReferenceValue = null;
-        so.FindProperty("boss").objectReferenceValue = null;
         so.ApplyModifiedProperties();
     }
 

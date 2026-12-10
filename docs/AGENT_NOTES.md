@@ -19,7 +19,7 @@ Newest entry at the bottom. Format: `date - agent - branch`, then changed / unfi
 
 ## 2026-12-09 - Claude Code - claude/tower-roof
 - Changed: New "Tower Roof" level, built the First Level way (one painted background image, collisions and objects on top),
-  from the user's sketch, then restyled: a flat top-down (2D) round castle-tower roof with small drifting clouds behind it, and a ring of battlements (stone guards) all
+  from the user's sketch, then restyled: a round castle-tower roof in 2.5D with small drifting clouds, and the dragon (a 2D placeholder image built from the BOSS prefab, walked up to like the wizard) at the top; and a ring of battlements (stone guards) all
   round, a red royal carpet, blue torches, distant castle spires and clouds. It is NOT room/tile based and does not use Tower Climb.
   - `Tools/Tiles/generate_roof_art.py` paints `Assets/Art/Levels/TowerRoof.png`, writes the collision layout
     `TowerRoof_layout.txt` (sizes/positions in world units) and the crown dais `Assets/Art/Levels/TowerRoof/crown_pedestal.png`.
