@@ -77,7 +77,7 @@ public static class HazardFx
             popupColor, null, 400);
 
         if (player.Stats.CurrentHP > 0) return true;
-        var movement = player.GetComponent<PlayerMovement>();
+        Behaviour movement = Movement(player);
         if (movement != null) movement.enabled = false;
         string scene = "Game Over";
         if (Application.CanStreamedLevelBeLoaded(scene))
@@ -102,7 +102,15 @@ public static class HazardFx
     {
         if (player == null || player.Stats == null || player.Stats.CurrentHP <= 0) return true;
         if (battle != null && battle.IsInBattle) return true;
-        PlayerMovement movement = player.GetComponent<PlayerMovement>();
+        Behaviour movement = Movement(player);
         return movement != null && !movement.isActiveAndEnabled;
+    }
+
+    // The scene's player uses CharacterMovement; the others are older versions.
+    private static Behaviour Movement(Player player)
+    {
+        Behaviour movement = player.GetComponent<CharacterMovement>();
+        if (movement == null) movement = player.GetComponent<AnimatedPlayerMovement>();
+        return movement != null ? movement : player.GetComponent<PlayerMovement>();
     }
 }

@@ -36,3 +36,15 @@ Newest entry at the bottom. Format: `date - agent - branch`, then changed / unfi
   The crown does nothing yet. Not tested in Unity: run the menu item, then check the roof in Play Mode.
 - Heads-up: running the builder adds "Tower Roof" to `ProjectSettings/EditorBuildSettings.asset` (a file Codex also has modified),
   and it reads `First Level.unity` (Codex is editing it): rebuild after Codex's changes are merged if the roof should match.
+
+## 2026-12-09 - Claude Code - claude/tower-summit
+- Changed: Tower Roof now has the real dragon boss (Skyfall + Ring of Flame attacks, fire animation) plus new content:
+  - Enemies (dodge mechanics): Gale Acolyte (wind pushes your essence), Echo Acolyte (your own path replays as attackers), Frost Acolyte (ice slows you).
+    Attack patterns in `Assets/Scripts/Enemies/AttackPatterns/`; data in `Assets/Data/Enemies/Summit/`.
+  - Hazards (`Assets/Scripts/Hazards/`): Gust Vent (shove), Storm Rod (strikes where you were), Gravity Well (pull).
+  - Power-up: Ember Ward (`World/EmberWardPickup.cs`, `World/HitShield.cs`) blocks the next 2 hits in battle and from hazards.
+  - `DodgePhaseController` gained `MoveSpeedScale`, `PushEssence` and a HitShield check.
+- Tools: `Tools/Tiles/generate_summit_art.py` makes the new sprites; menu `Tools > Battle Tower > Summit > Create attacks and import art`;
+  `Rebuild Tower Roof scene` now also places everything (`SummitPopulator.cs`).
+- Tested in Play Mode: hazards (vent shove, rod strike), Ember Ward pickup. NOT yet playtested: the three acolyte battles and the dragon fight in the roof scene.
+- Heads-up: roof backgrounds use the default lit sprite material (the legacy unlit one hid the floor). Player movement component is `CharacterMovement`.
