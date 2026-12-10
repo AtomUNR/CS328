@@ -26,6 +26,7 @@ public static class TowerRoofBuilder
     public const string ScenePath = "Assets/Scenes/Tower Roof.unity";
     private const string SourceScenePath = "Assets/Scenes/First Level.unity";
     private const string MapPng = "Assets/Art/Levels/TowerRoof.png";
+    private const string FrontPng = "Assets/Art/Levels/TowerRoof_front.png";
     private const string LayoutText = "Assets/Art/Levels/TowerRoof_layout.txt";
     private const string CrownPng = "Assets/Art/Levels/TowerRoof/crown_pedestal.png";
     private const string MaterialPath = "Assets/Art/Levels/TowerRoof_Unlit.mat";
@@ -35,7 +36,8 @@ public static class TowerRoofBuilder
     // generate_roof_art.py into TowerRoof_layout.txt and read back by Layout.Load.
     private sealed class Layout
     {
-        public float mapWidth = 28f, outerRadius = 7.36f, innerRadius = 5.97f;
+        public float mapWidth = 34f;
+        public Vector2 walkCenter = new Vector2(0f, 1.7f), walkRadii = new Vector2(7.1f, 3.8f);
         public Vector2 portal = new Vector2(0f, -3.9f), crown = new Vector2(0f, 0.3f), dragonRest = new Vector2(0f, 6.7f);
 
         public static Layout Load(string path)
@@ -50,8 +52,8 @@ public static class TowerRoofBuilder
                 switch (key)
                 {
                     case "map_width": layout.mapWidth = F(value); break;
-                    case "outer_radius": layout.outerRadius = F(value); break;
-                    case "inner_radius": layout.innerRadius = F(value); break;
+                    case "walk_center": layout.walkCenter = V(value); break;
+                    case "walk_radii": layout.walkRadii = V(value); break;
                     case "portal": layout.portal = V(value); break;
                     case "crown": layout.crown = V(value); break;
                     case "dragon_rest": layout.dragonRest = V(value); break;
@@ -77,10 +79,12 @@ public static class TowerRoofBuilder
 
         AssetDatabase.Refresh();
         ImportSprite(MapPng, 100f);
+        ImportSprite(FrontPng, 100f);
         ImportSprite(CrownPng, 20f);
         Sprite background = AssetDatabase.LoadAssetAtPath<Sprite>(MapPng);
         Sprite crown = AssetDatabase.LoadAssetAtPath<Sprite>(CrownPng);
-        if (background == null) return "Could not load " + MapPng;
+        Sprite front = AssetDatabase.LoadAssetAtPath<Sprite>(FrontPng);
+        if (background == null || front == null) return "Could not load " + MapPng;
 
         if (!File.Exists(ScenePath)) AssetDatabase.CopyAsset(SourceScenePath, ScenePath);
         Scene scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
@@ -89,7 +93,8 @@ public static class TowerRoofBuilder
 
         Layout layout = Layout.Load(LayoutText);
         var map = new GameObject(MapName);
-        SpriteRenderer backgroundRenderer = BuildBackground(map.transform, background, layout);
+        SpriteRenderer backgroundRenderer = BuildBackground(map.transform, background, layout, "Background", -100);
+        BuildBackground(map.transform, front, layout, "NearWall", 100);
         BuildCollisions(map.transform, layout);
         PlaceScenery(map.transform, crown, layout);
 
@@ -140,13 +145,13 @@ public static class TowerRoofBuilder
 
     // ------------------------------------------------------------------------------------------ the map
 
-    private static SpriteRenderer BuildBackground(Transform parent, Sprite background, Layout layout)
+    private static SpriteRenderer BuildBackground(Transform parent, Sprite background, Layout layout, string name, int order)
     {
-        var visual = new GameObject("Background");
+        var visual = new GameObject(name);
         visual.transform.SetParent(parent, false);
         SpriteRenderer renderer = visual.AddComponent<SpriteRenderer>();
         renderer.sprite = background;
-        renderer.sortingOrder = -100;
+        renderer.sortingOrder = order;
 
         // The unlit material keeps the picture bright without a 2D light (as the First Level maps do).
         Shader shader = Shader.Find("Sprites/Default");
@@ -168,26 +173,24 @@ public static class TowerRoofBuilder
         return renderer;
     }
 
-    // One ring-shaped collider: solid between the inner and outer edge of the battlements, so the player can
-    // walk anywhere on the roof floor but never into the wall or off the edge.
+    // One collider that is solid everywhere except an ellipse: the part of the floor the player can stand on
+    // (the picture's floor, minus the band at the front that the near wall hides). Keeps the player on the roof.
     private static void BuildCollisions(Transform parent, Layout layout)
     {
         var holder = new GameObject("Collisions", typeof(PolygonCollider2D));
         holder.transform.SetParent(parent, false);
-        var ring = holder.GetComponent<PolygonCollider2D>();
+        var poly = holder.GetComponent<PolygonCollider2D>();
         const int points = 72;
-        ring.pathCount = 2;
-        var outer = new Vector2[points];
-        var inner = new Vector2[points];
+        poly.pathCount = 2;
+        float half = layout.mapWidth;
+        poly.SetPath(0, new[] { new Vector2(-half, -half), new Vector2(half, -half), new Vector2(half, half), new Vector2(-half, half) });
+        var hole = new Vector2[points];
         for (int i = 0; i < points; i++)
         {
-            float a = i * Mathf.PI * 2f / points;
-            var direction = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
-            outer[i] = direction * (layout.outerRadius + 0.3f);     // a little beyond the picture's edge
-            inner[i] = direction * layout.innerRadius;
+            float a = -i * Mathf.PI * 2f / points;               // the opposite direction, so it cuts a hole
+            hole[i] = layout.walkCenter + new Vector2(Mathf.Cos(a) * layout.walkRadii.x, Mathf.Sin(a) * layout.walkRadii.y);
         }
-        ring.SetPath(0, outer);
-        ring.SetPath(1, inner);
+        poly.SetPath(1, hole);
     }
 
     // ------------------------------------------------------------------------------------------ on top
