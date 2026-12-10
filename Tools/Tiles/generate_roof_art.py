@@ -2,22 +2,23 @@
 Paints the Tower Roof level (pure Python, standard library only), the same way First Level is made:
 one big painted background image, with the collisions and characters added on top in the scene.
 
+The roof is the top of a castle tower: a round stone floor with a red royal carpet, a ring of battlements
+(the stone "guards") running all the way around its edge, blue torches on the wall, distant castle spires and
+clouds in the sky beyond.
+
 Writes, to Assets/Art/Levels/:
-  TowerRoof.png             the roof, 1536 x 864 (a 32 x 18 tile layout, 48 px per tile)
-  TowerRoof_collision.txt   the same layout as text, one character per tile:
-                              '#' solid (battlements, cliff rim)   '.' floor   ' ' open sky
+  TowerRoof.png           the roof, 1536 x 864
+  TowerRoof_layout.txt    sizes and positions in world units (key=value), read by TowerRoofBuilder.cs
 and to Assets/Art/Levels/TowerRoof/:
-  crown_pedestal.png        the crown on its dais (placed on top of the roof as an object)
+  crown_pedestal.png      the crown on its dais (placed on top of the roof as an object)
 
-TowerRoofBuilder.cs (Tools > Battle Tower > Rebuild Tower Roof scene) turns the '#' tiles into colliders, so
-change the layout tables below, run this, then rebuild the scene and the collisions follow the picture.
-
-The layout comes from the level sketch: a stepped, battlemented wall across the back that rises toward the
-middle (where the dragon sits), a ragged cliff edge on the right, open sky and clouds around the outside.
+Change the numbers below, run this, then rebuild the scene (Tools > Battle Tower > Rebuild Tower Roof scene):
+the collision ring and the object positions follow the picture.
 
 Run:  py Tools/Tiles/generate_roof_art.py
 """
 
+import math
 import os
 import random
 import struct
@@ -27,73 +28,46 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 LEVELS = os.path.join(HERE, '..', '..', 'Assets', 'Art', 'Levels')
 PROPS = os.path.join(LEVELS, 'TowerRoof')
 
-W, H = 32, 18          # tiles
-T = 12                 # pixels per tile in the base drawing
-SCALE = 4              # the base drawing is enlarged 4x (nearest) for the final 48 px per tile
-LAST_ROOF_COLUMN = 26  # columns beyond this are open sky
+BASE_W, BASE_H = 384, 216      # the drawing; it is enlarged 4x (nearest) for the final 1536 x 864 picture
+SCALE = 4
+MAP_WIDTH = 28.0               # world units across, like the First Level maps
+UNIT = MAP_WIDTH / BASE_W      # world units per base pixel
 
-# Row (counted from the top) of the back wall's top edge, for each column. The wall is two rows thick, so the
-# floor starts two rows lower.
-WALL_TOP = [
-    5, 5, 5, 4, 4, 4, 3, 3,
-    3, 2, 2, 2, 1, 1, 1, 1,
-    1, 1, 1, 1, 1, 1, 1, 2,
-    2, 2, 2, 3, 3, 3, 3, 3,
-]
+CX, CY = BASE_W / 2.0, BASE_H / 2.0
+R_OUT = 102.0                  # outer edge of the battlements, in base pixels
+R_MID = 91.0                   # the merlons (the raised blocks) sit between here and R_OUT
+R_IN = 81.0                    # inner edge of the wall: the floor ends here
+MERLONS = 28                   # blocks around the ring
 
-# Last floor column + 1 on each row (counted from the top): the cliff edge. Rows 0 and 1 have no floor.
-EDGE = [-1, -1, 26, 26, 27, 28, 28, 27, 28, 26, 27, 28, 27, 26, 26, 26, 26, 26]
-
-# Where things go, in tiles from the middle of the room (x right, y up). The builder uses the same numbers.
-PORTAL_AT = (1.5, -3.5)
+# Where things go, in world units from the middle of the picture (x right, y up).
+PORTAL_AT = (0.0, -3.9)
+CROWN_AT = (0.0, 0.3)
+DRAGON_REST_AT = (0.0, 6.7)
 
 SKY_TOP = (46, 68, 114)
-SKY_BOTTOM = (122, 154, 200)
-CLOUD = (234, 238, 248)
-CLOUD_SHADE = (196, 204, 226)
-FLOOR = (54, 56, 88)
-FLOOR_ALT = (50, 52, 82)
-MORTAR = (40, 42, 68)
-FLOOR_SHADOW = (38, 40, 64)
-WALL = (190, 164, 128)
-WALL_FACE = (166, 140, 108)
-WALL_LIGHT = (232, 212, 176)
-WALL_MORTAR = (138, 114, 88)
-WALL_DARK = (96, 78, 66)
-RUNE = (118, 104, 112)
+SKY_BOTTOM = (130, 160, 204)
+CLOUD = (236, 240, 250)
+CLOUD_SHADE = (198, 206, 228)
+FAR_STONE = (146, 160, 194)
+FAR_STONE_DARK = (116, 130, 168)
+FAR_ROOF = (88, 102, 150)
+FLOOR = (96, 100, 120)
+FLOOR_ALT = (90, 94, 114)
+MORTAR = (76, 79, 98)
+WALL = (194, 168, 132)
+WALL_MORTAR = (150, 126, 98)
+MERLON_TOP = (236, 216, 180)
+MERLON_SIDE = (158, 134, 104)
+LEDGE = (132, 110, 88)
+OUTLINE = (84, 68, 58)
+CARPET = (156, 38, 48)
+CARPET_DARK = (120, 28, 40)
+GOLD = (224, 178, 72)
+GOLD_DIM = (176, 150, 96)
 FLAME = (70, 190, 255)
 FLAME_CORE = (214, 246, 255)
 SCONCE = (92, 82, 78)
 
-
-def layout():
-    """Returns (wall, floor): two H x W grids of booleans."""
-    wall = [[False] * W for _ in range(H)]
-    floor = [[False] * W for _ in range(H)]
-    for x in range(LAST_ROOF_COLUMN + 1):
-        top = WALL_TOP[x]
-        for row in range(top, H - 1):
-            if row < top + 2:
-                merlon = (x // 2) % 2 == 0           # battlements: the top row on every other pair of columns
-                if row == top and not merlon:
-                    continue
-                wall[row][x] = True
-            elif 1 <= x <= EDGE[row] - 1:
-                floor[row][x] = True
-    # Anything touching the floor that is not floor is a solid rim (so nobody walks off the roof).
-    for row in range(H):
-        for x in range(W):
-            if floor[row][x] or wall[row][x]:
-                continue
-            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                nx, ny = x + dx, row + dy
-                if 0 <= nx < W and 0 <= ny < H and floor[ny][nx]:
-                    wall[row][x] = True
-                    break
-    return wall, floor
-
-
-# ---------------------------------------------------------------------------------------------- drawing
 
 def write_png(path, px):
     h, w = len(px), len(px[0])
@@ -116,120 +90,153 @@ def shade(c, d):
     return tuple(max(0, min(255, v + d)) for v in c)
 
 
-def paint_sky(px, rng):
-    h, w = len(px), len(px[0])
-    for y in range(h):
-        row_color = lerp(SKY_TOP, SKY_BOTTOM, y / (h - 1))
-        for x in range(w):
-            px[y][x] = row_color
-    # Dithered bands so the sky does not look like a smooth gradient.
-    for y in range(2, h - 2, 18):
-        for x in range(w):
+def px_of(wx, wy):
+    """World units (x right, y up, from the middle) -> base pixel."""
+    return int(round(CX + wx / UNIT)), int(round(CY - wy / UNIT))
+
+
+# ---------------------------------------------------------------------------------------------- sky
+
+def paint_sky(px):
+    for y in range(BASE_H):
+        c = lerp(SKY_TOP, SKY_BOTTOM, y / (BASE_H - 1))
+        for x in range(BASE_W):
+            px[y][x] = c
+    for y in range(2, BASE_H - 2, 18):                  # dithered bands, so it is not a smooth gradient
+        for x in range(BASE_W):
             if (x + y) % 2 == 0:
                 px[y][x] = shade(px[y][x], 5)
 
-    def cloud(cx, cy, scale):
-        circles = [(-14, 3, 7), (-5, -1, 9), (6, 0, 10), (16, 3, 7), (0, 5, 8), (-8, 5, 7), (9, 5, 7)]
-        for dy in range(-14, 12):
-            for dx in range(-26, 28):
-                for (ox, oy, r) in circles:
-                    rx, ry = r * scale, r * scale
-                    if ((dx - ox * scale) / rx) ** 2 + ((dy - oy * scale) / ry) ** 2 <= 1.0:
-                        x, y = int(cx + dx), int(cy + dy)
-                        if 0 <= x < w and 0 <= y < h:
-                            px[y][x] = CLOUD_SHADE if dy > 3 * scale else CLOUD
-                        break
 
-    # From the sketch: top left, left, top right; plus two beyond the cliff.
-    for cx, cy, s in ((66, 20, 0.8), (26, 54, 0.55), (288, 12, 1.0), (350, 76, 0.6), (362, 168, 0.5)):
-        cloud(cx, cy, s)
+def rect(px, x0, y0, x1, y1, c):
+    for y in range(max(0, y0), min(BASE_H - 1, y1) + 1):
+        for x in range(max(0, x0), min(BASE_W - 1, x1) + 1):
+            px[y][x] = c
 
 
-def paint_floor_cell(px, x0, y0, tx, ty, rng):
-    for y in range(T):
-        for x in range(T):
-            c = FLOOR if ((tx + ty) % 3) else FLOOR_ALT
-            if y % 6 == 5:
-                c = MORTAR
-            elif (x + (6 if (y // 6) % 2 else 0)) % 12 == 11:
-                c = MORTAR
-            elif rng.random() < 0.04:
-                c = shade(c, rng.choice((-5, 5)))
-            px[y0 + y][x0 + x] = c
+def far_tower(px, cx, bottom, width, height, with_flag):
+    """A distant castle tower: stone shaft, battlements, a pointed slate roof."""
+    x0, x1 = cx - width // 2, cx + width // 2
+    top = bottom - height
+    rect(px, x0, top, x1, bottom, FAR_STONE)
+    rect(px, x1 - width // 4, top, x1, bottom, FAR_STONE_DARK)
+    for i, x in enumerate(range(x0, x1 + 1, 4)):         # battlements
+        if i % 2 == 0:
+            rect(px, x, top - 3, min(x + 2, x1), top, FAR_STONE)
+    for y in range(top + height // 5, bottom, 9):        # a few slit windows
+        rect(px, cx - 1, y, cx, y + 3, FAR_STONE_DARK)
+    roof_h = width
+    for i in range(roof_h):                              # pointed roof
+        half = (width // 2 + 2) * (roof_h - i) // roof_h
+        rect(px, cx - half, top - 4 - i, cx + half, top - 4 - i, FAR_ROOF)
+    if with_flag:
+        rect(px, cx, top - 4 - roof_h - 8, cx, top - 4 - roof_h, FAR_STONE_DARK)
+        rect(px, cx + 1, top - 4 - roof_h - 8, cx + 5, top - 4 - roof_h - 5, (196, 60, 70))
 
 
-def paint_wall_cell(px, x0, y0, above_open, right_open, left_open, rng):
-    for y in range(T):
-        for x in range(T):
-            c = WALL if above_open else WALL_FACE
-            if y % 6 == 5:
-                c = WALL_MORTAR
-            elif (x + (6 if (y // 6) % 2 else 0)) % 12 == 11:
-                c = WALL_MORTAR
-            if above_open and y < 3:
-                c = WALL_LIGHT
-            if right_open and x >= T - 2:
-                c = WALL_DARK
-            if left_open and x < 1:
-                c = WALL_LIGHT
-            px[y0 + y][x0 + x] = c
+def cloud(px, cx, cy, scale):
+    circles = [(-14, 3, 7), (-5, -1, 9), (6, 0, 10), (16, 3, 7), (0, 5, 8), (-8, 5, 7), (9, 5, 7)]
+    for dy in range(-14, 12):
+        for dx in range(-26, 28):
+            for (ox, oy, r) in circles:
+                rr = r * scale
+                if ((dx - ox * scale) / rr) ** 2 + ((dy - oy * scale) / rr) ** 2 <= 1.0:
+                    x, y = int(cx + dx), int(cy + dy)
+                    if 0 <= x < BASE_W and 0 <= y < BASE_H:
+                        px[y][x] = CLOUD_SHADE if dy > 3 * scale else CLOUD
+                    break
 
+
+# ---------------------------------------------------------------------------------------------- the roof
 
 def torch(px, cx, cy):
-    """A wall sconce with a blue flame, in the style of the tower interior."""
-    for y in range(6, 11):
+    """A wall sconce with a blue flame, like the torches in the tower interior."""
+    for y in range(4, 9):
         for x in range(-1, 2):
             px[cy + y][cx + x] = SCONCE
     for y, half in ((-3, 0), (-2, 1), (-1, 1), (0, 2), (1, 2), (2, 1), (3, 1), (4, 0)):
         for x in range(-half, half + 1):
-            px[cy + y + 3][cx + x] = FLAME
+            px[cy + y + 1][cx + x] = FLAME
     for y in range(0, 5):
-        px[cy + y + 2][cx] = FLAME_CORE
+        px[cy + y][cx] = FLAME_CORE
 
 
-def paint_map(wall, floor):
-    rng = random.Random(7)
-    w, h = W * T, H * T
-    px = [[(0, 0, 0)] * w for _ in range(h)]
-    paint_sky(px, rng)
+def paint_roof(px, rng):
+    two_pi = 2.0 * math.pi
+    carpet_half = 11
+    for y in range(BASE_H):
+        for x in range(BASE_W):
+            dx, dy = x - CX + 0.5, y - CY + 0.5
+            r = math.hypot(dx, dy)
+            if r > R_OUT:
+                continue                                  # sky
+            ang = math.atan2(dy, dx) + math.pi            # 0 .. 2*pi
+            seg_pos = ang / two_pi * MERLONS
+            seg, frac = int(seg_pos), seg_pos - int(seg_pos)
 
-    def is_wall(x, r):
-        return 0 <= x < W and 0 <= r < H and wall[r][x]
+            if r >= R_MID:
+                if seg % 2 == 0:                          # a merlon: lit top, dark sides
+                    c = MERLON_TOP
+                    if frac < 0.12 or frac > 0.88:
+                        c = MERLON_SIDE
+                    elif r < R_MID + 2.0:
+                        c = shade(MERLON_TOP, -26)
+                else:                                     # the gap between two merlons: a low stone ledge
+                    c = LEDGE if r < R_OUT - 2.0 else MERLON_SIDE
+                if r > R_OUT - 1.2 or (seg % 2 == 0 and (frac < 0.05 or frac > 0.95)):
+                    c = OUTLINE
+                px[y][x] = c
+            elif r >= R_IN:                               # the wall face under the battlements
+                c = WALL
+                ring = int(r - R_IN)
+                if ring % 5 == 4:
+                    c = WALL_MORTAR
+                else:
+                    arc = ang * (R_IN + 4.0) / 9.0 + (0.5 if (ring // 5) % 2 else 0.0)
+                    if arc - int(arc) < 0.09:
+                        c = WALL_MORTAR
+                if r < R_IN + 1.2:
+                    c = shade(WALL, 22)
+                px[y][x] = c
+            else:                                         # the floor
+                tx, ty = int(x) // 24, int(y) // 24
+                shift = 12 if ty % 2 else 0
+                c = FLOOR if (tx + ty) % 3 else FLOOR_ALT
+                if y % 24 == 23 or (x + shift) % 24 == 23:
+                    c = MORTAR
+                elif rng.random() < 0.03:
+                    c = shade(c, rng.choice((-5, 5)))
+                ax = abs(dx)
+                if ax <= carpet_half:                     # the royal carpet, from the portal to the dragon
+                    c = CARPET
+                    if ax >= carpet_half - 1.5:
+                        c = GOLD
+                    elif ax >= carpet_half - 3.5:
+                        c = CARPET_DARK
+                    else:
+                        d = abs((int(dy) % 22) - 11)
+                        if ax + d <= 4:
+                            c = GOLD_DIM
+                # a faint gold ring around the middle, where the crown stands
+                if abs(r - 0) < 0.1:
+                    pass
+                rc = math.hypot(dx, dy)
+                if 26.0 <= rc <= 27.2 or 20.0 <= rc <= 20.8:
+                    c = GOLD_DIM
+                # the floor in the shadow of the wall
+                gap = R_IN - r
+                if gap < 7.0:
+                    c = shade(c, int(-(7.0 - gap) * 2.4))
+                px[y][x] = c
 
-    for r in range(H):
-        for x in range(W):
-            x0, y0 = x * T, r * T
-            if floor[r][x]:
-                paint_floor_cell(px, x0, y0, x, r, rng)
-            elif wall[r][x]:
-                paint_wall_cell(px, x0, y0, not is_wall(x, r - 1) and not floor[r - 1][x] if r > 0 else True,
-                                x + 1 >= W or not (is_wall(x + 1, r) or floor[r][x + 1]),
-                                x == 0 or not (is_wall(x - 1, r) or floor[r][x - 1]), rng)
-
-    # The floor right under a wall sits in shadow.
-    for r in range(1, H):
-        for x in range(W):
-            if floor[r][x] and (is_wall(x, r - 1)):
-                for y in range(4):
-                    for xx in range(T):
-                        px[r * T + y][x * T + xx] = shade(px[r * T + y][x * T + xx], -10 + y * 2)
-
-    # Torches on the back wall, away from the dragon's spot.
-    for tx in (4, 9, 24):
-        r = WALL_TOP[tx] + 1
-        if wall[r][tx] and wall[r][tx] is True:
-            torch(px, tx * T + T // 2, r * T + 1)
-
-    # A faint rune circle where the portal sits (the portal itself is an object on top).
-    pcx = int((W / 2 + PORTAL_AT[0]) * T)
-    pcy = int((H / 2 - PORTAL_AT[1]) * T)
-    for y in range(-30, 31):
-        for x in range(-34, 35):
-            d = ((x / 34.0) ** 2 + (y / 30.0) ** 2) ** 0.5
-            if (0.93 <= d <= 1.0 or 0.62 <= d <= 0.67) and 0 <= pcx + x < w and 0 <= pcy + y < h:
-                if floor[(pcy + y) // T][(pcx + x) // T]:
-                    px[pcy + y][pcx + x] = RUNE
-    return px
+    # Blue torches on the wall, all the way round except over the dragon.
+    for k in range(8):
+        a = k * two_pi / 8 + math.pi / 8
+        tx = int(CX + math.cos(a) * (R_IN + 3.0))
+        ty = int(CY + math.sin(a) * (R_IN + 3.0))
+        if ty < CY - R_IN + 12 and abs(tx - CX) < 40:
+            continue
+        torch(px, tx, ty - 3)
 
 
 def enlarge(px, k):
@@ -241,6 +248,21 @@ def enlarge(px, k):
     return out
 
 
+def paint_map():
+    rng = random.Random(11)
+    px = [[(0, 0, 0)] * BASE_W for _ in range(BASE_H)]
+    paint_sky(px)
+    # Distant castle towers, then the clouds in front of their feet.
+    far_tower(px, 38, 212, 20, 74, True)
+    far_tower(px, 62, 216, 14, 44, False)
+    far_tower(px, 350, 214, 22, 84, True)
+    far_tower(px, 328, 216, 12, 36, False)
+    for cx, cy, s in ((60, 30, 0.8), (322, 26, 1.0), (352, 56, 0.6), (30, 66, 0.55), (92, 188, 0.7), (300, 196, 0.8)):
+        cloud(px, cx, cy, s)
+    paint_roof(px, rng)
+    return px
+
+
 # ---------------------------------------------------------------------------------------------- the crown
 
 def crown_pedestal(path):
@@ -250,7 +272,7 @@ def crown_pedestal(path):
     w, h = 100, 70
     px = [[(0, 0, 0, 0)] * w for _ in range(h)]
 
-    def rect(x0, y0, x1, y1, c):
+    def block(x0, y0, x1, y1, c):
         for y in range(y0, y1 + 1):
             for x in range(x0, x1 + 1):
                 if 0 <= y < h and 0 <= x < w:
@@ -262,21 +284,21 @@ def crown_pedestal(path):
             if dx * dx + dy * dy <= 1.0:
                 px[y][x] = stone_dark if y > 56 else (stone_light if y < 40 else stone)
     x0, x1, base = 33, 67, 42
-    rect(x0, base - 10, x1, base, gold)
-    rect(x0, base - 10, x1, base - 9, gold_light)
-    rect(x0, base - 1, x1, base, gold_dark)
+    block(x0, base - 10, x1, base, gold)
+    block(x0, base - 10, x1, base - 9, gold_light)
+    block(x0, base - 1, x1, base, gold_dark)
     for i, cx in enumerate((x0 + 2, 41, 50, 59, x1 - 2)):
         tip = 14 if i % 2 == 0 else 20
         for y in range(tip, base - 9):
             half = max(1, (y - tip) // 3 + 1) if i not in (1, 2, 3) else max(1, (y - tip) // 4 + 1)
-            rect(cx - half, y, cx + half, y, gold if y > tip + 1 else gold_light)
-    rect(48, base - 7, 52, base - 3, gem)
+            block(cx - half, y, cx + half, y, gold if y > tip + 1 else gold_light)
+    block(48, base - 7, 52, base - 3, gem)
     snapshot = [row[:] for row in px]
     for y in range(h):
         for x in range(w):
             if snapshot[y][x][3] == 0:
-                for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                    nx, ny = x + dx, y + dy
+                for ddx, ddy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    nx, ny = x + ddx, y + ddy
                     if 0 <= nx < w and 0 <= ny < h and snapshot[ny][nx] in (gold, gold_light, gold_dark, gem):
                         px[y][x] = edge
                         break
@@ -285,11 +307,15 @@ def crown_pedestal(path):
 
 def main():
     os.makedirs(PROPS, exist_ok=True)
-    wall, floor = layout()
-    write_png(os.path.join(LEVELS, 'TowerRoof.png'), enlarge(paint_map(wall, floor), SCALE))
-    with open(os.path.join(LEVELS, 'TowerRoof_collision.txt'), 'w', newline='\n') as f:
-        for r in range(H):
-            f.write(''.join('#' if wall[r][x] else ('.' if floor[r][x] else ' ') for x in range(W)) + '\n')
+    write_png(os.path.join(LEVELS, 'TowerRoof.png'), enlarge(paint_map(), SCALE))
+    with open(os.path.join(LEVELS, 'TowerRoof_layout.txt'), 'w', newline='\n') as f:
+        f.write('# World units, measured from the middle of TowerRoof.png. Written by generate_roof_art.py.\n')
+        f.write('map_width=%.4f\n' % MAP_WIDTH)
+        f.write('outer_radius=%.4f\n' % (R_OUT * UNIT))
+        f.write('inner_radius=%.4f\n' % (R_IN * UNIT))
+        f.write('portal=%.4f,%.4f\n' % PORTAL_AT)
+        f.write('crown=%.4f,%.4f\n' % CROWN_AT)
+        f.write('dragon_rest=%.4f,%.4f\n' % DRAGON_REST_AT)
     crown_pedestal(os.path.join(PROPS, 'crown_pedestal.png'))
     print('Wrote', os.path.abspath(LEVELS))
 

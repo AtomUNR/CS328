@@ -10,8 +10,9 @@ using UnityEngine.SceneManagement;
 /// Builds the "Tower Roof" scene the same way First Level is made: one big painted background image, with the
 /// collisions and everything else added on top of it.
 ///
-///   background   Assets/Art/Levels/TowerRoof.png (painted by Tools/Tiles/generate_roof_art.py)
-///   collisions   box colliders along every '#' tile in Assets/Art/Levels/TowerRoof_collision.txt
+///   background   Assets/Art/Levels/TowerRoof.png (painted by Tools/Tiles/generate_roof_art.py): a round castle
+///                roof with a ring of battlements (the stone guards) all the way round
+///   collisions   one ring collider that follows the battlements, sizes read from TowerRoof_layout.txt
 ///   on top       the arrival portal (where the wizard's portal leads), the crown on its dais, and an empty
 ///                "DragonRestPoint" where the dragon's feet go (the dragon is not built here)
 ///
@@ -25,19 +26,43 @@ public static class TowerRoofBuilder
     public const string ScenePath = "Assets/Scenes/Tower Roof.unity";
     private const string SourceScenePath = "Assets/Scenes/First Level.unity";
     private const string MapPng = "Assets/Art/Levels/TowerRoof.png";
-    private const string CollisionText = "Assets/Art/Levels/TowerRoof_collision.txt";
+    private const string LayoutText = "Assets/Art/Levels/TowerRoof_layout.txt";
     private const string CrownPng = "Assets/Art/Levels/TowerRoof/crown_pedestal.png";
     private const string MaterialPath = "Assets/Art/Levels/TowerRoof_Unlit.mat";
     private const string MapName = "TowerRoofMap";
 
-    private const float MapWidth = 28f;                 // world units across, like the First Level maps
-    private const int Cols = 32, Rows = 18;             // the picture is a 32 x 18 tile layout
-    private const float Tile = MapWidth / Cols;
+    // Sizes and positions, in world units from the middle of the picture. They are written by
+    // generate_roof_art.py into TowerRoof_layout.txt and read back by Layout.Load.
+    private sealed class Layout
+    {
+        public float mapWidth = 28f, outerRadius = 7.36f, innerRadius = 5.97f;
+        public Vector2 portal = new Vector2(0f, -3.9f), crown = new Vector2(0f, 0.3f), dragonRest = new Vector2(0f, 6.7f);
 
-    // Where things are, in tiles from the middle of the picture (x right, y up). Taken from the sketch.
-    private static readonly Vector2 PortalAt = new Vector2(1.5f, -3.5f);
-    private static readonly Vector2 CrownAt = new Vector2(0.6f, 2.4f);
-    private static readonly Vector2 DragonRestAt = new Vector2(1.6f, 6.5f);
+        public static Layout Load(string path)
+        {
+            var layout = new Layout();
+            foreach (string raw in File.ReadAllLines(path))
+            {
+                string line = raw.Trim();
+                int eq = line.IndexOf('=');
+                if (line.Length == 0 || line[0] == '#' || eq < 0) continue;
+                string key = line.Substring(0, eq).Trim(), value = line.Substring(eq + 1).Trim();
+                switch (key)
+                {
+                    case "map_width": layout.mapWidth = F(value); break;
+                    case "outer_radius": layout.outerRadius = F(value); break;
+                    case "inner_radius": layout.innerRadius = F(value); break;
+                    case "portal": layout.portal = V(value); break;
+                    case "crown": layout.crown = V(value); break;
+                    case "dragon_rest": layout.dragonRest = V(value); break;
+                }
+            }
+            return layout;
+        }
+
+        private static float F(string v) { return float.Parse(v, System.Globalization.CultureInfo.InvariantCulture); }
+        private static Vector2 V(string v) { string[] p = v.Split(','); return new Vector2(F(p[0]), F(p[1])); }
+    }
 
     [MenuItem("Tools/Battle Tower/Rebuild Tower Roof scene")]
     public static void BuildMenu()
@@ -47,7 +72,7 @@ public static class TowerRoofBuilder
 
     public static string Build()
     {
-        if (!File.Exists(MapPng) || !File.Exists(CollisionText))
+        if (!File.Exists(MapPng) || !File.Exists(LayoutText))
             return "Missing the roof picture. Run: py Tools/Tiles/generate_roof_art.py";
 
         AssetDatabase.Refresh();
@@ -62,12 +87,13 @@ public static class TowerRoofBuilder
 
         RemoveOldLevel(scene);
 
+        Layout layout = Layout.Load(LayoutText);
         var map = new GameObject(MapName);
-        SpriteRenderer backgroundRenderer = BuildBackground(map.transform, background);
-        BuildCollisions(map.transform);
-        PlaceScenery(map.transform, crown);
+        SpriteRenderer backgroundRenderer = BuildBackground(map.transform, background, layout);
+        BuildCollisions(map.transform, layout);
+        PlaceScenery(map.transform, crown, layout);
 
-        Vector3 start = World(PortalAt);
+        Vector3 start = layout.portal;
         MovePlayer(start);
         ConfigureCamera(backgroundRenderer, start);
         ConfigureMusic();
@@ -114,7 +140,7 @@ public static class TowerRoofBuilder
 
     // ------------------------------------------------------------------------------------------ the map
 
-    private static SpriteRenderer BuildBackground(Transform parent, Sprite background)
+    private static SpriteRenderer BuildBackground(Transform parent, Sprite background, Layout layout)
     {
         var visual = new GameObject("Background");
         visual.transform.SetParent(parent, false);
@@ -135,68 +161,43 @@ public static class TowerRoofBuilder
             renderer.sharedMaterial = material;
         }
 
-        float scale = MapWidth / background.bounds.size.x;
+        float scale = layout.mapWidth / background.bounds.size.x;
         visual.transform.localScale = new Vector3(scale, scale, 1f);
         Vector3 center = background.bounds.center;
         visual.transform.localPosition = new Vector3(-center.x * scale, -center.y * scale, 0f);
         return renderer;
     }
 
-    // One box collider for each block of '#' tiles in the collision text.
-    private static void BuildCollisions(Transform parent)
+    // One ring-shaped collider: solid between the inner and outer edge of the battlements, so the player can
+    // walk anywhere on the roof floor but never into the wall or off the edge.
+    private static void BuildCollisions(Transform parent, Layout layout)
     {
-        string[] lines = File.ReadAllLines(CollisionText);
-        var holder = new GameObject("Collisions").transform;
-        holder.SetParent(parent, false);
-
-        var open = new Dictionary<(int, int), int>();     // (first col, last col) -> index in rects, for the row above
-        var rects = new List<RectInt>();
-        for (int row = 0; row < Rows && row < lines.Length; row++)
+        var holder = new GameObject("Collisions", typeof(PolygonCollider2D));
+        holder.transform.SetParent(parent, false);
+        var ring = holder.GetComponent<PolygonCollider2D>();
+        const int points = 72;
+        ring.pathCount = 2;
+        var outer = new Vector2[points];
+        var inner = new Vector2[points];
+        for (int i = 0; i < points; i++)
         {
-            var runs = new List<(int, int)>();
-            string line = lines[row];
-            for (int x = 0; x < Cols && x < line.Length; x++)
-            {
-                if (line[x] != '#') continue;
-                int start = x;
-                while (x + 1 < line.Length && x + 1 < Cols && line[x + 1] == '#') x++;
-                runs.Add((start, x));
-            }
-            var nextOpen = new Dictionary<(int, int), int>();
-            foreach ((int, int) run in runs)
-            {
-                if (open.TryGetValue(run, out int index))
-                {
-                    RectInt r = rects[index];
-                    rects[index] = new RectInt(r.x, r.y, r.width, r.height + 1);   // same columns as the row above: grow it
-                    nextOpen[run] = index;
-                }
-                else
-                {
-                    rects.Add(new RectInt(run.Item1, row, run.Item2 - run.Item1 + 1, 1));
-                    nextOpen[run] = rects.Count - 1;
-                }
-            }
-            open = nextOpen;
+            float a = i * Mathf.PI * 2f / points;
+            var direction = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+            outer[i] = direction * (layout.outerRadius + 0.3f);     // a little beyond the picture's edge
+            inner[i] = direction * layout.innerRadius;
         }
-
-        foreach (RectInt r in rects)
-        {
-            var go = new GameObject($"Wall_{r.x}_{r.y}", typeof(BoxCollider2D));
-            go.transform.SetParent(holder, false);
-            go.transform.localPosition = World(new Vector2(r.x + r.width * 0.5f - Cols * 0.5f, Rows * 0.5f - (r.y + r.height * 0.5f)));
-            go.GetComponent<BoxCollider2D>().size = new Vector2(r.width * Tile, r.height * Tile);
-        }
+        ring.SetPath(0, outer);
+        ring.SetPath(1, inner);
     }
 
     // ------------------------------------------------------------------------------------------ on top
 
-    private static void PlaceScenery(Transform parent, Sprite crown)
+    private static void PlaceScenery(Transform parent, Sprite crown, Layout layout)
     {
         // The arrival portal: scenery only (no destination). The wizard's portal leads here.
         var portalObject = new GameObject("ArrivalPortal");
         portalObject.transform.SetParent(parent, false);
-        portalObject.transform.position = World(PortalAt);
+        portalObject.transform.position = layout.portal;
         portalObject.AddComponent<Portal>().size = 2.4f;
 
         // The crown on its dais. It is solid, so it is something to walk around.
@@ -204,7 +205,7 @@ public static class TowerRoofBuilder
         {
             var go = new GameObject("CrownPedestal", typeof(SpriteRenderer), typeof(BoxCollider2D));
             go.transform.SetParent(parent, false);
-            go.transform.position = World(CrownAt);
+            go.transform.position = layout.crown;
             go.transform.localScale = Vector3.one * 0.6f;
             var sr = go.GetComponent<SpriteRenderer>();
             sr.sprite = crown;
@@ -218,7 +219,7 @@ public static class TowerRoofBuilder
         // a LevelBoss component so beating it shows the congratulations screen.
         var rest = new GameObject("DragonRestPoint");
         rest.transform.SetParent(parent, false);
-        rest.transform.position = World(DragonRestAt);
+        rest.transform.position = layout.dragonRest;
     }
 
     // ------------------------------------------------------------------------------------------ player / camera / music
@@ -257,11 +258,6 @@ public static class TowerRoofBuilder
     }
 
     // ------------------------------------------------------------------------------------------ helpers
-
-    private static Vector3 World(Vector2 tilesFromMiddle)
-    {
-        return new Vector3(tilesFromMiddle.x * Tile, tilesFromMiddle.y * Tile, 0f);
-    }
 
     private static void ImportSprite(string path, float pixelsPerUnit)
     {

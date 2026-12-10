@@ -19,12 +19,13 @@ Newest entry at the bottom. Format: `date - agent - branch`, then changed / unfi
 
 ## 2026-12-09 - Claude Code - claude/tower-roof
 - Changed: New "Tower Roof" level, built the First Level way (one painted background image, collisions and objects on top),
-  from the user's sketch. It is NOT room/tile based and does not use Tower Climb.
+  from the user's sketch, then restyled: a round castle-tower roof with a ring of battlements (stone guards) all
+  round, a red royal carpet, blue torches, distant castle spires and clouds. It is NOT room/tile based and does not use Tower Climb.
   - `Tools/Tiles/generate_roof_art.py` paints `Assets/Art/Levels/TowerRoof.png`, writes the collision layout
-    `TowerRoof_collision.txt` ('#' = solid) and the crown dais `Assets/Art/Levels/TowerRoof/crown_pedestal.png`.
+    `TowerRoof_layout.txt` (sizes/positions in world units) and the crown dais `Assets/Art/Levels/TowerRoof/crown_pedestal.png`.
   - `Assets/Scripts/Editor/TowerRoofBuilder.cs` (menu: Tools > Battle Tower > Rebuild Tower Roof scene) copies `First Level.unity`
-    to `Assets/Scenes/Tower Roof.unity`, removes the old maps/enemies/traps, adds the picture, box colliders from the
-    collision text, the arrival portal, the crown dais, and an empty `DragonRestPoint`, and points the CameraFollow at it.
+    to `Assets/Scenes/Tower Roof.unity`, removes the old maps/enemies/traps, adds the picture, one ring collider along the
+    battlements, the arrival portal, the crown dais, and an empty `DragonRestPoint`, and points the CameraFollow at it.
   - `Portal.cs` / `PortalOnDefeat.cs` (new): a blue swirl portal that loads a scene. The wizard's defeat opens one.
   - `BattleManager.FinishVictory`: a monster with a `BossBarrier` (the wizard) opens a portal to "Tower Roof" instead of showing
     the congratulations screen. Only a monster with `LevelBoss` shows it now (the dragon).
