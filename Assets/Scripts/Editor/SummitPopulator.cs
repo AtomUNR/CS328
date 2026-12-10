@@ -40,7 +40,7 @@ public static class SummitPopulator
 
         Directory.CreateDirectory(DataFolder);
         MakeAttack<GaleCrosswindPattern>("GaleCrosswind", "Crosswind", 0.8f, 9f, 3);
-        MakeAttack<EchoTrailPattern>("EchoAfterimage", "Afterimage", 0.8f, 10f, 4);
+        MakeAttack<EchoTrailPattern>("EchoAfterimage", "Afterimage", 0.8f, 10f, 3);
         MakeAttack<FrostfieldPattern>("FrostfieldAttack", "Frostfield", 0.8f, 9f, 3);
         DragonAttackSetup.CreateAttacks();
         AssetDatabase.SaveAssets();

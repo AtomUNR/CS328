@@ -46,5 +46,5 @@ Newest entry at the bottom. Format: `date - agent - branch`, then changed / unfi
   - `DodgePhaseController` gained `MoveSpeedScale`, `PushEssence` and a HitShield check.
 - Tools: `Tools/Tiles/generate_summit_art.py` makes the new sprites; menu `Tools > Battle Tower > Summit > Create attacks and import art`;
   `Rebuild Tower Roof scene` now also places everything (`SummitPopulator.cs`).
-- Tested in Play Mode: hazards (vent shove, rod strike), Ember Ward pickup. NOT yet playtested: the three acolyte battles and the dragon fight in the roof scene.
+- Tested in Play Mode: hazards, Ember Ward, and all three acolyte attacks plus dragon Skyfall start, run and damage correctly (driven by script, player standing still). Frost slow was not directly observed. Echo damage lowered 4 to 3 after a standing-still player died in about 4s.
 - Heads-up: roof backgrounds use the default lit sprite material (the legacy unlit one hid the floor). Player movement component is `CharacterMovement`.
