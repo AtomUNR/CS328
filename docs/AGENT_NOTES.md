@@ -16,3 +16,23 @@ Newest entry at the bottom. Format: `date - agent - branch`, then changed / unfi
   Edits: `BattleManager.cs` (Stats case) and `Monster.cs` (new `DamagePerHitText`). No scenes or prefabs touched.
 - Tested: Runtime scripts compile with Unity's C# compiler outside the Editor. Not tested in Play Mode.
 - Heads-up: `Monster.attackDamage` is not what hurts the player; damage comes from `EnemyAttackData.damagePerHit`.
+
+## 2026-12-09 - Claude Code - claude/tower-roof
+- Changed: New "Tower Roof" level, built the First Level way (one painted background image, collisions and objects on top),
+  from the user's sketch, then restyled: a round castle-tower roof in 2.5D with small drifting clouds, and the dragon (a 2D placeholder image built from the BOSS prefab, walked up to like the wizard) at the top; and a ring of battlements (stone guards) all
+  round, a red royal carpet, blue torches, distant castle spires and clouds. It is NOT room/tile based and does not use Tower Climb.
+  - `Tools/Tiles/generate_roof_art.py` paints `Assets/Art/Levels/TowerRoof.png`, writes the collision layout
+    `TowerRoof_layout.txt` (sizes/positions in world units) and the crown dais `Assets/Art/Levels/TowerRoof/crown_pedestal.png`.
+  - `Assets/Scripts/Editor/TowerRoofBuilder.cs` (menu: Tools > Battle Tower > Rebuild Tower Roof scene) copies `First Level.unity`
+    to `Assets/Scenes/Tower Roof.unity`, removes the old maps/enemies/traps, adds the picture, one collider that keeps the player inside the circular floor, inside the
+    battlements, the arrival portal, the crown dais, and an empty `DragonRestPoint`, and points the CameraFollow at it.
+  - `Portal.cs` / `PortalOnDefeat.cs` (new): a blue swirl portal that loads a scene. The wizard's defeat opens one.
+  - `BattleManager.FinishVictory`: a monster with a `BossBarrier` (the wizard) opens a portal to "Tower Roof" instead of showing
+    the congratulations screen. Only a monster with `LevelBoss` shows it now (the dragon).
+- Not touched: `First Level.unity`, Tower Climb and every other scene or prefab. The portal works in First Level without a scene edit.
+- To change the roof: edit the layout tables at the top of `generate_roof_art.py`, run it, then rebuild the scene.
+- The dragon is a placeholder picture (`Assets/Art/Levels/TowerRoof/dragon.png`, overwrite it with real art). It uses the wizard's attacks until it gets its own.
+  The Tower Climb wizard has no `BossBarrier`, so it opens no portal yet (add `PortalOnDefeat` to it if wanted).
+  The crown does nothing yet. Not tested in Unity: run the menu item, then check the roof in Play Mode.
+- Heads-up: running the builder adds "Tower Roof" to `ProjectSettings/EditorBuildSettings.asset` (a file Codex also has modified),
+  and it reads `First Level.unity` (Codex is editing it): rebuild after Codex's changes are merged if the roof should match.
