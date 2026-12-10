@@ -13,6 +13,7 @@ Writes, to Assets/Art/Levels/:
   TowerRoof_sky.png       the night sky (1536 x 864)
   TowerRoof.png           the roof and tower, everything behind the characters, transparent outside the tower
   TowerRoof_front.png     the near half of the wall, drawn in front of the characters (transparent elsewhere)
+  TowerRoofTop.png        sky + tower + near wall flattened into ONE empty picture to build a level on
   TowerRoof_layout.txt    sizes and positions in world units (key=value), read by TowerRoofBuilder.cs
 and to Assets/Art/Levels/TowerRoof/:
   crown_pedestal.png      the crown on its dais (placed on top of the roof as an object)
@@ -603,6 +604,10 @@ def main():
     write_png(os.path.join(LEVELS, 'TowerRoof_sky.png'), enlarge(sky, SCALE))
     write_png(os.path.join(LEVELS, 'TowerRoof.png'), enlarge(back, SCALE))
     write_png(os.path.join(LEVELS, 'TowerRoof_front.png'), enlarge(front, SCALE))
+    top_path = os.path.join(LEVELS, 'TowerRoofTop.png')    # one finished picture: sky + tower + near wall, nothing else on it
+    both = [[(f if (len(f) == 3 or f[3] > 0) else (b if (len(b) == 3 or b[3] > 0) else sk))
+             for sk, b, f in zip(srow, brow, frow)] for srow, brow, frow in zip(sky, back, front)]
+    write_png(top_path, enlarge(both, SCALE))
     if '--preview' in sys.argv:
         out = sys.argv[sys.argv.index('--preview') + 1]
         both = [[(f if (len(f) == 3 or f[3] > 0) else (b if (len(b) == 3 or b[3] > 0) else sk))
