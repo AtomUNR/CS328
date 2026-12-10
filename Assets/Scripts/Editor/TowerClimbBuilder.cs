@@ -219,7 +219,7 @@ public static class TowerClimbBuilder
 
     // ------------------------------------------------------------------------------------------ scene cleanup
 
-    private static void RemoveOldLevel(Scene scene)
+    internal static void RemoveOldLevel(Scene scene)
     {
         string[] old = { "TowerExteriorMap", "TowerInteriorMap", "TowerEntraceTrigger", "Cube", "RoomEntranceRespawn", "Rooms" };
         foreach (GameObject root in scene.GetRootGameObjects())
@@ -289,7 +289,7 @@ public static class TowerClimbBuilder
         return built;
     }
 
-    private static Tilemap NewTilemap(Transform parent, string name, Vector3 worldOrigin, int sortingOrder, bool solid)
+    internal static Tilemap NewTilemap(Transform parent, string name, Vector3 worldOrigin, int sortingOrder, bool solid)
     {
         var go = new GameObject(name, typeof(Tilemap), typeof(TilemapRenderer));
         go.transform.SetParent(parent, false);
