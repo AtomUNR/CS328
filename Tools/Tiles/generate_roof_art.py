@@ -61,8 +61,8 @@ PORTAL_AT = (0.0, world_y(CYF + 16.0))
 CROWN_AT = (0.0, world_y(CYF - 4.0))
 DRAGON_REST_AT = (0.0, world_y(CYF - R_OUT * RATIO - WALL_H))
 
-SKY_TOP = (46, 68, 114)
-SKY_BOTTOM = (130, 160, 204)
+SKY_TOP = (22, 32, 66)
+SKY_BOTTOM = (58, 78, 130)
 CLOUD = (236, 240, 250)
 CLOUD_SHADE = (198, 206, 228)
 FAR_STONE = (146, 160, 194)
@@ -258,20 +258,23 @@ def paint_tower_body(cv):
                 if dy > 38 - abs(dx):
                     c = shade(BANNER, -20)
                 put(cv, x + dx, y, c)
-        # The emblem: the battle tower, as on the level select (battlements, round body, arched door).
-        tower = ["X.X.X.X",
-                 "XXXXXXX",
-                 ".XXXXX.",
-                 ".XXXXX.",
-                 ".XX.XX.",
-                 ".XX.XX.",
-                 ".XXXXX.",
-                 ".XXXXX.",
-                 "XXXXXXX"]
+        # The emblem: the stepped blue tower from the main menu, with its orange windows.
+        tower = [".....T.....",
+                 "....BBB....",
+                 "....BOB....",
+                 "...BBBBB...",
+                 "...BOBOB...",
+                 "..BBBBBBB..",
+                 "..BOBOBOB..",
+                 ".BBBBBBBBB.",
+                 ".BOBOBOBOB.",
+                 "BBBBBBBBBBB",
+                 "BOBOBOBOBOB"]
+        colors = {'B': (122, 142, 196), 'O': (255, 160, 40), 'T': (255, 120, 40)}
         for ty, row in enumerate(tower):
             for tx, ch in enumerate(row):
-                if ch == 'X':
-                    put(cv, x - 3 + tx, int(yb) + 16 + ty, CREAM)
+                if ch in colors:
+                    put(cv, x - 5 + tx, int(yb) + 15 + ty, colors[ch])
 
 
 # ---------------------------------------------------------------------------------------------- the floor
@@ -417,18 +420,12 @@ def paint_all():
     back = new_canvas((0, 0, 0))
     front = new_canvas((0, 0, 0, 0))
     paint_sky(back)
-    far_tower(back, 38, 212, 20, 74, True)
-    far_tower(back, 62, 216, 14, 44, False)
-    far_tower(back, 350, 214, 22, 84, True)
-    far_tower(back, 328, 216, 12, 36, False)
-    for cx, cy, s in ((60, 30, 0.8), (322, 26, 1.0), (352, 56, 0.6), (30, 66, 0.55)):
-        cloud(back, cx, cy, s)
     paint_tower_body(back)
     paint_floor(back, rng)
     paint_wall(back, front)
     paint_torches(back)
     # The tower rises out of a sea of clouds.
-    for cx, cy, s in ((110, 208, 0.9), (170, 214, 0.8), (236, 211, 0.9), (292, 214, 0.8), (60, 200, 0.7), (338, 202, 0.7)):
+    for cx, cy, s in ((120, 210, 0.9), (190, 214, 0.8), (260, 212, 0.9)):
         cloud(back, cx, cy, s)
     return back, front
 
