@@ -1,12 +1,12 @@
 """
 Makes the dragon boss's "shoots fire into the air" animation (pure Python, standard library only).
 
-Reads the boss picture Tools/Tiles/source/dragon.png, shrinks it to a clean pixel-art grid, then builds 10 frames:
-the three heads rear back, flames build up out of all three mouths into tall plumes, then die away.
+Reads the boss picture Tools/Tiles/source/dragon.png, shrinks it to a clean pixel-art grid, then builds 11 frames:
+the three heads rear back, a fireball swells in each mouth, then the three fireballs are spat up into the sky.
 
 Writes to Assets/Art/Enemies/Dragon/:
   Dragon_Idle.png                    the dragon standing still (same canvas size as the fire frames)
-  Dragon_Fire_00.png .. _09.png      the animation, one picture per frame (Dragon_Fire_00 is the idle pose)
+  Dragon_Fire_00.png .. _10.png      the animation, one picture per frame (Dragon_Fire_00 is the idle pose)
   Dragon_Fire_Sheet.png              all frames side by side (for looking at, not used by the game)
 
 Play them in the game with the BossFireAnimation component (Assets/Scripts/Enemies/BossFireAnimation.cs).
@@ -27,8 +27,8 @@ OUT = os.path.join(HERE, '..', '..', 'Assets', 'Art', 'Enemies', 'Dragon')
 
 SHRINK = 7          # source pixels per output pixel (the source art is chunky, so this keeps it crisp)
 CELL = 2            # output pixels per "art pixel" (the source blocks are about 14 px = 2 output pixels)
-PAD_TOP = 130       # empty space added above the dragon for the flames
-PAD_SIDE = 10
+PAD_TOP = 210       # empty space added above the dragon for the fireballs to fly into
+PAD_SIDE = 70
 
 OUTLINE = (12, 12, 17, 255)
 CREAM = (254, 246, 233, 255)
@@ -133,11 +133,12 @@ def at(x, y):
     return x + PAD_SIDE, y + PAD_TOP
 
 
+# Each head: name, x range on the canvas, the row where the head meets its neck, the MOUTH (where the fireball forms),
+# the direction the fireball flies (-1 up-left, 0 straight up, 1 up-right), and two unused spare slots.
 HEADS = [
-    # name, region x0, x1 (canvas), the row where the head meets its neck, flame start, direction (-1 left, 0 up, 1 right), length, width
-    ('left', *[PAD_SIDE + v for v in (4, 66)], PAD_TOP + 76, at(16, 78), -1, 34, 5),
-    ('centre', PAD_SIDE + 68, PAD_SIDE + 127, PAD_TOP + 58, at(97, 6), 0, 50, 7),
-    ('right', PAD_SIDE + 120, PAD_SIDE + 192, PAD_TOP + 70, at(168, 64), 1, 34, 5),
+    ('left', PAD_SIDE + 4, PAD_SIDE + 66, PAD_TOP + 76, at(17, 77), -1, 0, 0),
+    ('centre', PAD_SIDE + 68, PAD_SIDE + 127, PAD_TOP + 58, at(98, 54), 0, 0, 0),
+    ('right', PAD_SIDE + 120, PAD_SIDE + 192, PAD_TOP + 70, at(176, 66), 1, 0, 0),
 ]
 
 
@@ -146,7 +147,7 @@ def lean_back(base, d):
     cv = [row[:] for row in base]
     if d <= 0:
         return cv, 0
-    for name, x0, x1, cut, start, direction, length, width in HEADS:
+    for name, x0, x1, cut, start, direction, _a, _b in HEADS:
         for x in range(x0, x1):
             for y in range(cut):
                 cv[y][x] = (0, 0, 0, 0)
@@ -164,66 +165,71 @@ def hash01(a, b, c):
     return r.random()
 
 
-def flame(cv, frame, idx, start, direction, length_cells, width_cells, rise):
-    """One plume of fire rising from `start`, drawn in 2-pixel cells over the dragon (outlined like the art)."""
-    if length_cells <= 0:
-        return
+def fireball(cv, frame, idx, start, direction, rise, radius, travel, tail):
+    """A fireball of the given radius (in 2-pixel cells) `travel` pixels from the mouth, flying up (and a little
+    sideways for the outer heads), with a tapering tail of flame behind it. Outlined like the rest of the art."""
     sx, sy = start
     sy -= rise
+    vx, vy = direction * 0.38, 1.0
+    norm = math.hypot(vx, vy)
+    vx, vy = vx / norm, vy / norm
+    bx, by = vx * travel / CELL, vy * travel / CELL          # ball centre in cells, y up
     cells = {}
-    for k in range(length_cells + 1):
-        t = k / float(length_cells)
-        taper = (1.0 - t ** 1.3) * (0.55 + 0.45 * min(1.0, k / 4.0))
-        hw = max(0.0, (width_cells * taper) + (hash01(frame, idx, k) - 0.5) * 1.6)
-        sway = (hash01(frame, idx, k + 50) - 0.5) * 2.2 * min(1.0, k / 6.0)
-        bend = direction * min(k, 12) * 0.55 * (1.0 - min(1.0, k / 30.0) * 0.4)
-        ax = bend + sway
-        for cx in range(int(math.floor(ax - hw)), int(math.ceil(ax + hw)) + 1):
-            off = abs(cx - ax) / max(hw, 0.5)
-            if off > 1.0 and k > 0:
-                continue
-            if k > length_cells * 0.82:
-                col = FIRE_RED if off > 0.35 or t > 0.93 else FIRE_ORANGE
-            elif off < 0.28 and t < 0.75:
-                col = FIRE_CORE
-            elif off < 0.62:
-                col = FIRE_YELLOW
-            else:
-                col = FIRE_ORANGE
-            cells[(cx, k)] = col
-    # sparks drifting off the tip
-    for s in range(int(length_cells / 6)):
-        k = length_cells + 2 + int(hash01(frame, idx, 200 + s) * 9)
-        cx = int((hash01(frame, idx, 300 + s) - 0.5) * 14) + int(direction * 6)
-        cells[(cx, k)] = FIRE_ORANGE if s % 2 else FIRE_YELLOW
 
-    def paint(cx, k, col, over_art):
+    def put(cx, cy, col):
+        cells[(int(round(cx)), int(round(cy)))] = col
+
+    r = radius
+    for k in range(int(tail), 0, -1):                        # the tail first, so the ball paints over it
+        t = k / float(tail)
+        rr = r * (1.0 - t) * 0.95 + 0.4
+        col = FIRE_RED if t > 0.72 else FIRE_ORANGE
+        tx, ty = bx - vx * k * 1.5, by - vy * k * 1.5
+        for dy in range(-int(rr) - 1, int(rr) + 2):
+            for dx in range(-int(rr) - 1, int(rr) + 2):
+                if dx * dx + dy * dy <= rr * rr + hash01(frame, idx, k * 31 + dx * 7 + dy) * 1.2:
+                    put(tx + dx, ty + dy, col)
+    for dy in range(-int(r) - 2, int(r) + 3):
+        for dx in range(-int(r) - 2, int(r) + 3):
+            d = math.hypot(dx, dy)
+            wobble = (hash01(frame, idx, dx * 13 + dy * 5 + 900) - 0.5) * 0.9
+            if d <= r + wobble:
+                f = d / max(r, 0.5)
+                col = FIRE_CORE if f < 0.4 else (FIRE_YELLOW if f < 0.75 else FIRE_ORANGE)
+                put(bx + dx, by + dy, col)
+    for s_ in range(int(r)):                                 # a few sparks around it
+        a = hash01(frame, idx, 400 + s_) * 6.28
+        d = r + 2 + hash01(frame, idx, 500 + s_) * 3
+        put(bx + math.cos(a) * d - vx * 3, by + math.sin(a) * d - vy * 3, FIRE_YELLOW if s_ % 2 else FIRE_ORANGE)
+
+    def paint(cx, cy, col, over_art):
         for dy in range(CELL):
             for dx in range(CELL):
-                x, y = sx + cx * CELL + dx, sy - k * CELL - dy
+                x, y = sx + cx * CELL + dx, sy - cy * CELL - dy
                 if 0 <= y < len(cv) and 0 <= x < len(cv[0]) and (over_art or cv[y][x][3] == 0):
                     cv[y][x] = col
 
-    for (cx, k), col in cells.items():                 # the outline first, around every flame cell
+    for (cx, cy) in cells:                                    # the outline first, around every cell
         for ox, oy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-            if (cx + ox, k + oy) not in cells:
-                paint(cx + ox, k + oy, OUTLINE, False)
-    for (cx, k), col in cells.items():
-        paint(cx, k, col, True)
+            if (cx + ox, cy + oy) not in cells:
+                paint(cx + ox, cy + oy, OUTLINE, False)
+    for (cx, cy), col in cells.items():
+        paint(cx, cy, col, True)
 
 
-# (rise of the heads in pixels, flame length as a fraction, flame width as a fraction)
-TIMELINE = [(0, 0.0, 1.0), (4, 0.08, 0.6), (8, 0.3, 0.8), (8, 0.62, 1.0), (6, 0.9, 1.0),
-            (6, 1.0, 1.0), (6, 1.0, 1.0), (4, 0.78, 0.8), (2, 0.42, 0.6), (0, 0.14, 0.4)]
+# (how far the heads rear back in pixels, fireball radius in cells, pixels travelled from the mouth, tail length)
+TIMELINE = [(0, 0, 0, 0), (3, 1.8, 0, 0), (6, 3.2, 0, 0), (8, 4.6, 0, 0), (8, 6.0, 14, 6),
+            (6, 6.0, 44, 12), (5, 5.6, 84, 14), (3, 5.0, 124, 14), (2, 4.2, 160, 11), (1, 3.0, 192, 7), (0, 0, 0, 0)]
 
 
 def make_frames():
     base = load_dragon()
     frames = []
-    for i, (rise, grow, wide) in enumerate(TIMELINE):
+    for i, (rise, radius, travel, tail) in enumerate(TIMELINE):
         cv, _ = lean_back(base, rise)
-        for idx, (name, x0, x1, cut, start, direction, length, width) in enumerate(HEADS):
-            flame(cv, i, idx, start, direction, int(length * grow), max(1, int(round(width * wide))), rise)
+        if radius > 0:
+            for idx, (name, x0, x1, cut, start, direction, _a, _b) in enumerate(HEADS):
+                fireball(cv, i, idx, start, direction, rise, radius, travel, tail)
         frames.append(cv)
     return base, frames
 
@@ -235,7 +241,7 @@ def main():
     for i, f in enumerate(frames):
         write_png(os.path.join(OUT, 'Dragon_Fire_%02d.png' % i), f)
     h, w = len(frames[0]), len(frames[0][0])
-    cols = 5
+    cols = 4
     rows = (len(frames) + cols - 1) // cols
     sheet = [[(0, 0, 0, 0)] * (w * cols) for _ in range(h * rows)]
     for i, f in enumerate(frames):
