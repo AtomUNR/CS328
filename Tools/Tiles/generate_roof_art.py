@@ -258,8 +258,20 @@ def paint_tower_body(cv):
                 if dy > 38 - abs(dx):
                     c = shade(BANNER, -20)
                 put(cv, x + dx, y, c)
-        for dx, dy in ((0, 0), (-2, 1), (2, 1), (-3, 2), (3, 2), (-3, 3), (-2, 4), (-1, 4), (0, 3), (1, 4), (2, 4), (3, 3)):
-            put(cv, x + dx, int(yb) + 18 + dy, CREAM)          # a little crown
+        # The emblem: the battle tower, as on the level select (battlements, round body, arched door).
+        tower = ["X.X.X.X",
+                 "XXXXXXX",
+                 ".XXXXX.",
+                 ".XXXXX.",
+                 ".XX.XX.",
+                 ".XX.XX.",
+                 ".XXXXX.",
+                 ".XXXXX.",
+                 "XXXXXXX"]
+        for ty, row in enumerate(tower):
+            for tx, ch in enumerate(row):
+                if ch == 'X':
+                    put(cv, x - 3 + tx, int(yb) + 16 + ty, CREAM)
 
 
 # ---------------------------------------------------------------------------------------------- the floor
