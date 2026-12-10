@@ -68,25 +68,30 @@ CLOUD_SHADE = (198, 206, 228)
 FAR_STONE = (146, 160, 194)
 FAR_STONE_DARK = (116, 130, 168)
 FAR_ROOF = (88, 102, 150)
-FLOOR = (96, 100, 120)
-FLOOR_ALT = (90, 94, 114)
-MORTAR = (76, 79, 98)
-WALL = (194, 168, 132)
-WALL_MORTAR = (150, 126, 98)
-MERLON_TOP = (236, 216, 180)
-MERLON_SIDE = (158, 134, 104)
-LEDGE = (132, 110, 88)
-OUTLINE = (84, 68, 58)
-CARPET = (156, 38, 48)
-CARPET_DARK = (120, 28, 40)
-GOLD = (224, 178, 72)
-GOLD_DIM = (176, 150, 96)
-FLAME = (70, 190, 255)
-FLAME_CORE = (214, 246, 255)
-SCONCE = (92, 82, 78)
-WINDOW = (30, 34, 58)
+FLOOR = (126,120,116)
+FLOOR_ALT = (118,112,110)
+MORTAR = (84,80,82)
+WALL = (88,84,98)
+WALL_MORTAR = (40,37,47)
+MERLON_TOP = (208,202,184)
+MERLON_SIDE = (148,142,128)
+LEDGE = (112,106,100)
+OUTLINE = (26,24,32)
+CARPET = (52,58,98)
+CARPET_DARK = (40,44,78)
+GOLD = (206,198,176)
+GOLD_DIM = (150,144,130)
+FLAME = (255,150,40)
+FLAME_CORE = (255,232,150)
+SCONCE = (120,98,70)
+WINDOW = (20,20,30)
 WINDOW_LIT = (255, 214, 120)
-BANNER = (150, 36, 46)
+BANNER = (46,50,78)
+CREAM = (214,206,184)
+TRIM = (190,184,166)
+TRIM_DARK = (132,126,114)
+IVY = (72,124,50)
+IVY_DARK = (46,88,40)
 
 
 def write_png(path, px):
@@ -203,13 +208,15 @@ def paint_tower_body(cv):
             continue
         theta = math.acos(max(-1.0, min(1.0, d)))        # front half: 0 .. pi
         yb = base_y(x)
-        edge = -int(34 * d * d)                          # the round body darkens toward its edges
+        edge = -int(12 * d * d)                          # the round body darkens toward its edges
         for y in range(int(yb), BASE_H):
             v = y - yb
-            if v < 6:                                    # a dark corbel band under the roof edge
-                c = shade(OUTLINE, 14 + int(v) * 4)
-                if int(theta * R_OUT / 6.0) % 2 == 0 and v > 3:
-                    c = shade(WALL_MORTAR, -30)
+            if v < 7:                                    # a band of light stone trim under the roof edge, like the entrance tower
+                c = shade(TRIM, light_for(theta) * 0.5 + edge)
+                if (theta * R_OUT / 9.0 + 0.5 * (int(v) // 3)) % 1.0 < 0.1 or v > 5:
+                    c = shade(TRIM_DARK, edge)
+                if int(v) == 6:
+                    c = shade(OUTLINE, 10)
             else:
                 c = brick(theta, v, light_for(theta) + edge)
             cv[y][x] = c
@@ -222,9 +229,24 @@ def paint_tower_body(cv):
             if row_y + 9 >= BASE_H:
                 continue
             col = WINDOW_LIT if lit else WINDOW
-            block(cv, x - 1, int(row_y) + 2, x + 1, int(row_y) + 9, col)
-            put(cv, x, int(row_y) + 1, col)
-    # Two red banners hang down the front of the tower.
+            iy = int(row_y)
+            block(cv, x - 2, iy, x + 2, iy + 11, TRIM)
+            block(cv, x - 1, iy + 2, x + 1, iy + 10, col)
+            put(cv, x, iy + 1, col)
+            put(cv, x - 2, iy, TRIM_DARK)
+            put(cv, x + 2, iy, TRIM_DARK)
+    # Ivy trailing down from the trim band.
+    ivy_rng = random.Random(5)
+    for k in range(26):
+        theta = math.radians(ivy_rng.uniform(8, 172))
+        x = int(CXI + R_OUT * math.cos(theta))
+        yb = base_y(x)
+        for dy in range(7, 7 + ivy_rng.randint(6, 26)):
+            put(cv, x + (1 if (dy // 4) % 2 else 0), int(yb) + dy, IVY if dy % 3 else IVY_DARK)
+            if dy % 5 == 0:
+                put(cv, x + 2, int(yb) + dy, IVY)
+                put(cv, x - 1, int(yb) + dy + 1, IVY_DARK)
+    # Two banners hang down the front of the tower.
     for deg in (62, 118):
         theta = math.radians(deg)
         x = int(CXI + R_OUT * math.cos(theta))
@@ -232,12 +254,12 @@ def paint_tower_body(cv):
         for dx in range(-6, 7):
             for dy in range(8, 8 + 42 - abs(dx) // 2):
                 y = int(yb) + dy
-                c = BANNER if abs(dx) < 5 else GOLD
+                c = BANNER if abs(dx) < 5 else CREAM
                 if dy > 38 - abs(dx):
                     c = shade(BANNER, -20)
                 put(cv, x + dx, y, c)
         for dx, dy in ((0, 0), (-2, 1), (2, 1), (-3, 2), (3, 2), (-3, 3), (-2, 4), (-1, 4), (0, 3), (1, 4), (2, 4), (3, 3)):
-            put(cv, x + dx, int(yb) + 18 + dy, GOLD)           # a little gold crown
+            put(cv, x + dx, int(yb) + 18 + dy, CREAM)          # a little crown
 
 
 # ---------------------------------------------------------------------------------------------- the floor
