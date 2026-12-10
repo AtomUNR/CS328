@@ -259,15 +259,15 @@ def fireball(cv, frame, idx, start, direction, rise, radius, travel, tail):
 
 # One row per frame:
 # (heads rear back px (negative = lunge down), fireball radius, fireball travel px, tail length,
-#  heads spread apart px, tail curl px (+ up, - whipped down), body drop px (negative = hop up))
+#  heads spread apart px, tail curl px (+ up, - whipped down), body drop px; it only ever sinks, never rises above its idle height)
 TIMELINE = [
     (0, 0, 0, 0, 0, 0, 0),
     (4, 1.8, 0, 0, 2, 6, 2),            # breathes in: sinks a little, heads rear back, tail curls
     (8, 3.2, 0, 0, 4, 12, 4),
     (10, 4.6, 0, 0, 6, 18, 4),          # fully coiled: low, heads wide apart, fireballs swelling
-    (-4, 6.0, 14, 6, 4, -8, -6),        # spits: hops up, heads lunge down, tail snaps
-    (-2, 6.0, 44, 12, 2, -12, -2),
-    (2, 5.6, 84, 14, 2, -4, 2),         # lands
+    (-4, 6.0, 14, 6, 4, -8, 2),         # spits: heads lunge down, tail snaps, body kicks down from the blast
+    (-2, 6.0, 44, 12, 2, -12, 4),
+    (2, 5.6, 84, 14, 2, -4, 2),         # settles back up
     (4, 5.0, 124, 14, 1, 6, 0),
     (2, 4.2, 160, 11, 1, 4, 0),
     (1, 3.0, 192, 7, 0, 2, 0),
