@@ -137,27 +137,94 @@ def at(x, y):
 # the direction the fireball flies (-1 up-left, 0 straight up, 1 up-right), and two unused spare slots.
 HEADS = [
     ('left', PAD_SIDE + 4, PAD_SIDE + 66, PAD_TOP + 76, at(17, 77), -1, 0, 0),
-    ('centre', PAD_SIDE + 68, PAD_SIDE + 127, PAD_TOP + 58, at(98, 54), 0, 0, 0),
-    ('right', PAD_SIDE + 120, PAD_SIDE + 192, PAD_TOP + 70, at(176, 66), 1, 0, 0),
+    ('centre', PAD_SIDE + 68, PAD_SIDE + 123, PAD_TOP + 58, at(98, 54), 0, 0, 0),
+    ('right', PAD_SIDE + 123, PAD_SIDE + 192, PAD_TOP + 70, at(176, 66), 1, 0, 0),
 ]
 
 
-def lean_back(base, d):
-    """Each head rises d pixels (rears back); the neck just below it stretches to follow."""
+FEET_Y = PAD_TOP + 160       # the row the dragon's claws rest on: the body squashes and stretches around it
+TAIL_X0 = PAD_SIDE + 160     # the curled tail on the right starts here...
+TAIL_Y0, TAIL_Y1 = PAD_TOP + 92, PAD_TOP + 142
+
+
+def lean_back(base, d, spread):
+    """Each head rises d pixels (rears back) and moves `spread` pixels outward; the neck below it stretches to follow."""
     cv = [row[:] for row in base]
-    if d <= 0:
-        return cv, 0
+    if d <= 0 and spread == 0:
+        return cv
+    width = len(base[0])
     for name, x0, x1, cut, start, direction, _a, _b in HEADS:
+        dx = direction * spread
         for x in range(x0, x1):
             for y in range(cut):
                 cv[y][x] = (0, 0, 0, 0)
+        for x in range(x0, x1):
+            nx = x + dx
+            if not 0 <= nx < width:
+                continue
             for y in range(cut):
                 if y - d >= 0 and base[y][x][3]:
-                    cv[y - d][x] = base[y][x]
+                    cv[y - d][nx] = base[y][x]
             if base[cut][x][3]:
                 for y in range(cut - d, cut):
-                    cv[y][x] = base[cut][x]
-    return cv, d
+                    cv[y][x] = base[cut][x]            # the neck stays joined to the body while the head moves
+    return cv
+
+
+def curl_tail(cv, amount):
+    """Bends the tail up (positive) or whips it down (negative): the further from the body, the more it moves."""
+    if amount == 0:
+        return cv
+    out = [row[:] for row in cv]
+    width = len(cv[0])
+    for x in range(TAIL_X0, width):
+        t = (x - TAIL_X0) / float(width - TAIL_X0)
+        shift = int(round(amount * t ** 1.4))
+        for y in range(TAIL_Y0, TAIL_Y1):
+            out[y][x] = (0, 0, 0, 0)
+        for y in range(TAIL_Y0, TAIL_Y1):
+            ny = y - shift
+            if cv[y][x][3] and 0 <= ny < len(cv):
+                out[ny][x] = cv[y][x]
+    return out
+
+
+def squash(cv, scale, drop):
+    """Squashes (<1) or stretches (>1) the whole dragon straight up from its feet, then moves it down by `drop`.
+    Works in whole 2-pixel cells so the art's thin outlines stay unbroken."""
+    if scale == 1.0 and drop == 0:
+        return cv
+    h = len(cv)
+    out = [[(0, 0, 0, 0)] * len(cv[0]) for _ in range(h)]
+    feet, drop_cells = FEET_Y // CELL, drop // CELL
+    for y in range(h):
+        src_cell = int(round(feet - (feet - (y // CELL - drop_cells)) / scale))
+        src = src_cell * CELL + y % CELL
+        if 0 <= src < h:
+            out[y] = cv[src][:]
+    return out
+
+
+def sway(cv, lean):
+    """Leans the whole dragon sideways: the higher a row is above the feet, the further it shifts (`lean` px at the top)."""
+    if lean == 0:
+        return cv
+    width = len(cv[0])
+    out = [[(0, 0, 0, 0)] * width for _ in range(len(cv))]
+    for y in range(len(cv)):
+        shift = int(round(lean * max(0.0, FEET_Y - y) / 150.0))
+        for x in range(width):
+            if cv[y][x][3] and 0 <= x + shift < width:
+                out[y][x + shift] = cv[y][x]
+    return out
+
+
+def sway_x(x, y, lean):
+    return x + lean * max(0.0, FEET_Y - y) / 150.0
+
+
+def squash_point(x, y, scale, drop):
+    return x, FEET_Y - (FEET_Y - y) * scale + drop
 
 
 def hash01(a, b, c):
@@ -217,19 +284,36 @@ def fireball(cv, frame, idx, start, direction, rise, radius, travel, tail):
         paint(cx, cy, col, True)
 
 
-# (how far the heads rear back in pixels, fireball radius in cells, pixels travelled from the mouth, tail length)
-TIMELINE = [(0, 0, 0, 0), (3, 1.8, 0, 0), (6, 3.2, 0, 0), (8, 4.6, 0, 0), (8, 6.0, 14, 6),
-            (6, 6.0, 44, 12), (5, 5.6, 84, 14), (3, 5.0, 124, 14), (2, 4.2, 160, 11), (1, 3.0, 192, 7), (0, 0, 0, 0)]
+# One row per frame:
+# (heads rear back px, fireball radius, fireball travel px, tail length, body squash/stretch, heads spread px,
+#  tail curl px (+ up, - whipped down), body recoil px downward)
+TIMELINE = [
+    (0, 0, 0, 0, 1.00, 0, 0, 0, 0),
+    (4, 1.8, 0, 0, 0.96, 2, 6, 1, -3),      # breathes in: crouches, leans away, tail starts to curl up
+    (8, 3.2, 0, 0, 0.93, 4, 13, 2, -6),
+    (10, 4.6, 0, 0, 0.90, 6, 20, 4, -9),    # fully coiled low and leaning back, heads spread wide, tail curled high
+    (8, 6.0, 14, 6, 1.08, 5, -10, 0, 8),    # spits: snaps upright and forward, tail snaps down
+    (6, 6.0, 44, 12, 1.05, 3, -16, 4, 12),  # kicks back hard from the blast, tail whips low
+    (5, 5.6, 84, 14, 0.98, 2, -4, 4, 5),
+    (3, 5.0, 124, 14, 0.95, 1, 8, 3, -4),   # rebounds
+    (2, 4.2, 160, 11, 0.98, 1, 5, 2, 2),
+    (1, 3.0, 192, 7, 1.00, 0, 2, 0, -1),
+    (0, 0, 0, 0, 1.00, 0, 0, 0, 0),
+]
 
 
 def make_frames():
     base = load_dragon()
     frames = []
-    for i, (rise, radius, travel, tail) in enumerate(TIMELINE):
-        cv, _ = lean_back(base, rise)
+    for i, (rise, radius, travel, tail, sq, spread, curl, recoil, lean) in enumerate(TIMELINE):
+        rise, spread, curl, recoil = (CELL * int(round(v / float(CELL))) for v in (rise, spread, curl, recoil))
+        cv = curl_tail(lean_back(base, rise, spread), curl)
+        cv = sway(squash(cv, sq, recoil), lean)
         if radius > 0:
             for idx, (name, x0, x1, cut, start, direction, _a, _b) in enumerate(HEADS):
-                fireball(cv, i, idx, start, direction, rise, radius, travel, tail)
+                mx, my = squash_point(start[0] + direction * spread, start[1] - rise, sq, recoil)
+                mx = sway_x(mx, my, lean)
+                fireball(cv, i, idx, (int(round(mx)), int(round(my))), direction, 0, radius, travel, tail)
         frames.append(cv)
     return base, frames
 
