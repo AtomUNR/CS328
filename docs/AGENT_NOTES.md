@@ -50,5 +50,5 @@ Newest entry at the bottom. Format: `date - agent - branch`, then changed / unfi
 - Heads-up: roof backgrounds use the default lit sprite material (the legacy unlit one hid the floor). Player movement component is `CharacterMovement`.
 
 - Tower Roof layout (SummitPopulator): the Ember Ward sits by the arrival portal, then three symmetric gates up the carpet:
-  wind (two Gust Vents blowing across it in turns), pull (two Gravity Wells at its edges), lightning (two Storm Rods by the dragon).
+  wind (two short Gust Vents below the dais blowing across the carpet in turns, lanes ending before the dais), pull (two Gravity Wells at its edges), lightning (two Storm Rods by the dragon).
   Acolytes stand on the outer rim as optional fights. Edit the positions in `SummitPopulator.Populate`, then run "Rebuild Tower Roof scene".

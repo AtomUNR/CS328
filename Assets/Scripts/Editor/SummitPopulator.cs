@@ -86,11 +86,12 @@ public static class SummitPopulator
         // beside the gates as optional fights, so the middle stays the main path.
         PlaceWard(holder.transform, new Vector2(2.4f, -1.5f));
 
-        // Gate 1 - Wind: two vents face each other across the carpet and blow in turns.
-        MakeHazard<GustVent>(holder.transform, "GustVent", HazardArt + "GustVent.png", new Vector2(-4.0f, 0.2f), 0f, 2.2f, null,
-            ("laneLength", 4.6f));
-        MakeHazard<GustVent>(holder.transform, "GustVent", HazardArt + "GustVent.png", new Vector2(4.0f, 0.2f), 180f, 2.2f, null,
-            ("laneLength", 4.6f), ("startDelay", 2.0f));
+        // Gate 1 - Wind: two vents below the dais face each other across the carpet and blow in turns (half a
+        // cycle apart), with short, narrow lanes that end before the dais so nobody is pinned against it.
+        MakeHazard<GustVent>(holder.transform, "GustVent", HazardArt + "GustVent.png", new Vector2(-3.6f, -0.3f), 0f, 2.2f, null,
+            ("laneLength", 2.8f), ("laneWidth", 1.6f));
+        MakeHazard<GustVent>(holder.transform, "GustVent", HazardArt + "GustVent.png", new Vector2(3.6f, -0.3f), 180f, 2.2f, null,
+            ("laneLength", 2.8f), ("laneWidth", 1.6f), ("startDelay", 2.25f));
 
         // Gate 2 - Pull: two wells whose fields just touch the carpet from either side.
         MakeHazard<GravityWell>(holder.transform, "GravityWell", HazardArt + "GravityWell.png", new Vector2(-3.6f, 2.2f), 0f, 2.0f, null,
