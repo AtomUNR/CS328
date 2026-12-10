@@ -38,14 +38,14 @@ MAP_WIDTH = 34.0               # world units across, like the First Level maps
 UNIT = MAP_WIDTH / BASE_W      # world units per base pixel
 
 CXI = BASE_W / 2.0             # the roof's centre, in base pixels
-CYF = 98.0                     # centre of the floor ellipse
-RATIO = 0.66                   # how squashed the circle looks from this angle (1 = straight down)
-R_IN = 82.0                    # floor radius (inner edge of the wall)
-R_MID = 90.0                   # the merlons (the raised blocks) sit between here and R_OUT
-R_OUT = 100.0                  # outer edge of the wall and of the tower body
+CYF = 100.0                     # centre of the floor ellipse
+RATIO = 0.60                   # how squashed the circle looks from this angle (1 = straight down)
+R_IN = 98.0                    # floor radius (inner edge of the wall)
+R_MID = 107.0                   # the merlons (the raised blocks) sit between here and R_OUT
+R_OUT = 118.0                  # outer edge of the wall and of the tower body
 WALL_H = 18.0                  # height of the wall, in pixels
 MERLON_H = 7.0                 # how far the merlons stand above the wall
-MERLONS = 28                   # blocks around the ring
+MERLONS = 32                   # blocks around the ring
 STEPS = 3200                   # angular steps used to sweep the wall
 
 # Where things go. World units from the middle of the picture (x right, y up).
@@ -252,10 +252,10 @@ def paint_tower_body(cv):
         x = int(CXI + R_OUT * math.cos(theta))
         yb = base_y(x)
         for dx in range(-6, 7):
-            for dy in range(8, 8 + 42 - abs(dx) // 2):
+            for dy in range(8, 8 + 33 - abs(dx) // 2):
                 y = int(yb) + dy
                 c = BANNER if abs(dx) < 5 else CREAM
-                if dy > 38 - abs(dx):
+                if dy > 29 - abs(dx):
                     c = shade(BANNER, -20)
                 put(cv, x + dx, y, c)
         # The emblem: the stepped blue tower from the main menu, with its orange windows.
@@ -425,8 +425,9 @@ def paint_all():
     paint_wall(back, front)
     paint_torches(back)
     # The tower rises out of a sea of clouds.
-    for cx, cy, s in ((120, 210, 0.9), (190, 214, 0.8), (260, 212, 0.9)):
-        cloud(back, cx, cy, s)
+    for row_y, scale, xs in ((208, 1.2, range(-10, 400, 46)), (214, 1.4, range(10, 400, 52)), (224, 1.5, range(-20, 400, 44))):
+        for cx in xs:                                   # a thick bank of cloud hides the foot of the tower
+            cloud(back, cx, row_y, scale)
     return back, front
 
 

@@ -1,7 +1,7 @@
 # World units, measured from the middle of TowerRoof.png. Written by generate_roof_art.py.
 map_width=34.0000
-walk_center=0.0000,1.6823
-walk_radii=7.0833,3.8179
-portal=0.0000,-0.5312
-crown=0.0000,1.2396
-dragon_rest=0.0000,8.3229
+walk_center=0.0000,1.5052
+walk_radii=8.5000,4.2323
+portal=0.0000,-0.7083
+crown=0.0000,1.0625
+dragon_rest=0.0000,8.5708
