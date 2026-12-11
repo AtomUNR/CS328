@@ -24,6 +24,24 @@ public class CharacterStats : MonoBehaviour
         CurrentMP = MPmax;
     }
 
+    /// <summary>
+    /// Changes the maximums (used when the player levels up). The amount gained is also added to the current
+    /// HP and MP, so a level-up never leaves you lower than before; the maximum never drops below 1.
+    /// </summary>
+    public void SetMaxValues(int newMaxHP, int newMaxMP)
+    {
+        newMaxHP = Mathf.Max(1, newMaxHP);
+        newMaxMP = Mathf.Max(1, newMaxMP);
+        int gainedHP = newMaxHP - maxHP;
+        int gainedMP = newMaxMP - MPmax;
+        maxHP = newMaxHP;
+        MPmax = newMaxMP;
+        if (gainedHP > 0 && CurrentHP > 0) CurrentHP += gainedHP;
+        if (gainedMP > 0) CurrentMP += gainedMP;
+        CurrentHP = Mathf.Min(CurrentHP, maxHP);
+        CurrentMP = Mathf.Min(CurrentMP, MPmax);
+    }
+
     public void TakeDamage(int amount)
     {
         if (amount <= 0)

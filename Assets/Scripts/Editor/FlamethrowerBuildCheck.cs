@@ -24,11 +24,29 @@ public static class FlamethrowerBuildCheck
     private static float forwardAngle;
     private static int errors;
 
+    private const string RunFlag = "FlamethrowerBuildCheck.RunRequested";
+
+    // Runs only when requested from the Tools menu; never rewrites assets automatically on load.
     static FlamethrowerBuildCheck()
     {
         EditorApplication.playModeStateChanged += OnPlay;
-        if (!File.Exists(BuildResult) && !EditorApplication.isPlayingOrWillChangePlaymode)
-            EditorApplication.delayCall += Build;
+    }
+
+    [MenuItem("Tools/Battle Tower/Flamethrower/Apply setup to First Level")]
+    private static void BuildMenu()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode) return;
+        Build();
+    }
+
+    [MenuItem("Tools/Battle Tower/Flamethrower/Run play-mode check")]
+    private static void RunCheckMenu()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode) return;
+        if (File.Exists(TestResult)) File.Delete(TestResult);
+        if (!File.Exists(BuildResult)) Build();
+        SessionState.SetBool(RunFlag, true);
+        EditorApplication.isPlaying = true;
     }
 
     private static void Set(UnityEngine.Object target, string field, UnityEngine.Object value)
@@ -103,7 +121,7 @@ public static class FlamethrowerBuildCheck
             attackSo.FindProperty("windUpDuration").floatValue = 0.5f;
             attackSo.FindProperty("activeDuration").floatValue = 10f;
             attackSo.FindProperty("recoveryDuration").floatValue = 0.5f;
-            attackSo.FindProperty("damagePerHit").intValue = 4;
+            attackSo.FindProperty("damagePerHit").intValue = 2;
             attackSo.ApplyModifiedPropertiesWithoutUndo();
 
             Scene scene = SceneManager.GetSceneByPath("Assets/Scenes/First Level.unity");
@@ -166,7 +184,8 @@ public static class FlamethrowerBuildCheck
 
     private static void OnPlay(PlayModeStateChange state)
     {
-        if (state != PlayModeStateChange.EnteredPlayMode || !File.Exists(BuildResult) || File.Exists(TestResult)) return;
+        if (state != PlayModeStateChange.EnteredPlayMode || !SessionState.GetBool(RunFlag, false)) return;
+        SessionState.SetBool(RunFlag, false);
         SceneManager.sceneLoaded += OnLevel;
         SceneManager.LoadScene("First Level");
     }
@@ -223,7 +242,7 @@ public static class FlamethrowerBuildCheck
             {
                 Check(Field("phase").ToString() == "Warning" && player.Stats.CurrentHP == initialHP, "Warning deals damage or is missing");
                 Check(!pattern.GetComponent<AudioSource>().isPlaying, "Flame roar starts before ignition");
-                ScreenCapture.CaptureScreenshot("C:/Users/red2a/.codex/visualizations/2026/11/19/01a1f5a6-3fef-7742-9663-e99058e60b31/FlamethrowerWarning.png");
+                ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(System.IO.Path.GetDirectoryName(Application.dataPath), "Temp", "FlamethrowerWarning.png"));
                 stage = 2;
             }
             else if (stage == 2 && elapsed > 2.1f)
@@ -237,7 +256,7 @@ public static class FlamethrowerBuildCheck
             {
                 Check(CurrentAngle() > forwardAngle, "First sweep is not left to right");
                 Check(player.Stats.CurrentHP < initialHP, "Continuous stream does not damage player");
-                ScreenCapture.CaptureScreenshot("C:/Users/red2a/.codex/visualizations/2026/11/19/01a1f5a6-3fef-7742-9663-e99058e60b31/FlamethrowerSweep.png");
+                ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(System.IO.Path.GetDirectoryName(Application.dataPath), "Temp", "FlamethrowerSweep.png"));
                 stage = 4;
             }
             else if (stage == 4 && elapsed > 5.5f)

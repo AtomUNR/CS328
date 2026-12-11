@@ -273,8 +273,8 @@ public class BattleManager : MonoBehaviour
 
             case BattleCommand.Stats:
                 battleHUD.SetDialogue(
-                    $"* {player.DisplayName} — LV {player.Level}\n" +
-                    $"* ATK {player.AttackDamage} | Money {player.Money}"
+                    $"* {monster.DisplayName} — HP {monster.Stats.CurrentHP}/{monster.Stats.MaxHP}\n" +
+                    $"* Attack: {monster.DamagePerHitText}"
                 );
                 break;
 
@@ -677,8 +677,16 @@ public class BattleManager : MonoBehaviour
 
         defeatedMonster.gameObject.SetActive(false);
 
-        // The level boss is the monster with a BossBarrier: beating it ends the level.
-        if (defeatedMonster.GetComponent<BossBarrier>() != null)
+        // The wizard (the monster with a BossBarrier, or any monster with PortalOnDefeat) opens a portal
+        // up to the tower roof.
+        PortalOnDefeat portalOnDefeat = defeatedMonster.GetComponent<PortalOnDefeat>();
+        if (portalOnDefeat != null)
+            portalOnDefeat.Open();
+        else if (defeatedMonster.GetComponent<BossBarrier>() != null)
+            Portal.Spawn(defeatedMonster.transform.position, Portal.RoofScene);
+
+        // The level boss (the dragon on the roof) ends the level.
+        if (defeatedMonster.GetComponent<LevelBoss>() != null)
             CongratulationsScreen.Show(defeatedMonster.DisplayName);
     }
 

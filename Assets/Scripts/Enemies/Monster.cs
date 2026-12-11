@@ -56,6 +56,26 @@ public class Monster : MonoBehaviour
     public int XPReward => xpReward;
     public int MoneyReward => moneyReward;
 
+    /// <summary>What this monster's attacks actually deal per hit, e.g. "3" or "3-5".</summary>
+    public string DamagePerHitText
+    {
+        get
+        {
+            int min = int.MaxValue, max = int.MinValue;
+            if (attacks != null)
+            {
+                foreach (EnemyAttackData attack in attacks)
+                {
+                    if (attack == null) continue;
+                    min = Mathf.Min(min, attack.DamagePerHit);
+                    max = Mathf.Max(max, attack.DamagePerHit);
+                }
+            }
+            if (max == int.MinValue) return "?";
+            return min == max ? min.ToString() : $"{min}-{max}";
+        }
+    }
+
     public CharacterStats Stats { get; private set; }
 
     public bool IsDefeated =>
