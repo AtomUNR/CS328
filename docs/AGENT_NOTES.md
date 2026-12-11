@@ -103,3 +103,6 @@ Newest entry at the bottom. Format: `date - agent - branch`, then changed / unfi
 - Installed random lightning on the upper Tower Roof, with ice-blue pixel warning rings and branched bolts. Each strike checks the player capsule at its impact point once for 2 damage. The roof builder also places it. Verified random warning locations in Play Mode and zero Console errors. Direct-hit damage was reviewed in code but not observed in the play check.
 - Codex is the only agent driving Unity for the warning-art check. The strike tell uses a thicker orange/gold ring and marks the exact impact point. Bolt and hit timing remain as before.
 - Verified the brighter ring and center dot in Tower Roof Play Mode. Unity Console showed zero errors.
+- Codex is the only agent driving Unity for cannon hit verification. Cannonballs sweep their visible radius against the player capsule, disappear on contact, and play a short impact ring.
+- Codex is the only agent checking Unity for the Guardian spear fix. One spear per wave now locks onto the essence X at warning time. Narrow arenas still get one aimed spear, and warning edge art lines up with its tint.
+- Unity recompiled with zero Console errors. Guardian battle hit and dodge behavior still needs a full Play Mode check.

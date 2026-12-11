@@ -202,9 +202,6 @@ public sealed class SpearJabAttackPattern : EnemyAttackPattern
         holdTime = Mathf.Max(0f, holdTime);
         retractTime = Mathf.Max(0.05f, retractTime);
 
-        if (arena != null && Mathf.FloorToInt(arena.rect.width / laneWidth) <= minSafeLanes)
-            Debug.LogWarning("Spear Jab: arena has too few lanes. Reduce Lane Width or Min Safe Lanes. This attack will skip waves to preserve safe space.", this);
-
         gapTimer = firstWaveDelay;
         waveIndex = 0;
         waveActive = false;
@@ -277,11 +274,6 @@ public sealed class SpearJabAttackPattern : EnemyAttackPattern
     private void StartWave(Vector2 essencePosition)
     {
         int lanes = Mathf.Max(1, Mathf.FloorToInt(arena.rect.width / laneWidth));
-        if (lanes <= minSafeLanes)
-        {
-            gapTimer = Mathf.Max(0.1f, timeBetweenWaves);
-            return;
-        }
         float left = -lanes * laneWidth * 0.5f;
 
         int playerLane = Mathf.Clamp(
@@ -353,8 +345,13 @@ public sealed class SpearJabAttackPattern : EnemyAttackPattern
 
         for (int i = 0; i < chosenLanes.Count; i++)
         {
-            float laneX = left + (chosenLanes[i] + 0.5f) * laneWidth;
-            strikes.Add(CreateStrike(chosenLanes[i], laneX, delays[i]));
+            int lane = chosenLanes[i];
+            // Lock the aimed spear when its warning appears. A narrow spear
+            // centered on its lane can miss someone standing at the lane edge.
+            float laneX = lane == playerLane
+                ? essencePosition.x
+                : left + (lane + 0.5f) * laneWidth;
+            strikes.Add(CreateStrike(lane, laneX, delays[i]));
         }
 
         PlayAttackSound(warningSound);
@@ -861,7 +858,7 @@ public sealed class SpearJabAttackPattern : EnemyAttackPattern
             strike.WarningGroup,
             new Vector2(0f, 0.5f),
             new Vector2(artPixelSize * 2f, height),
-            new Vector2(-laneWidth * 0.5f, 0f),
+            Vector2.zero,
             null,
             warningColor);
 
@@ -870,7 +867,7 @@ public sealed class SpearJabAttackPattern : EnemyAttackPattern
             strike.WarningGroup,
             new Vector2(1f, 0.5f),
             new Vector2(artPixelSize * 2f, height),
-            new Vector2(laneWidth * 0.5f, 0f),
+            Vector2.zero,
             null,
             warningColor);
 
