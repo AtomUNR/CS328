@@ -109,6 +109,20 @@ public sealed class ExplorationInventoryMenu : MonoBehaviour
         selectedIndex = Mathf.Clamp(selectedIndex, 0, inventory.Count - 1);
         ItemData item = inventory.Items[selectedIndex];
         if (item == null) return;
+        if (item.Effect == ItemEffect.RestoreMP)
+        {
+            int mpAmount = Mathf.Min(Mathf.Max(0, item.RestoreAmount), stats.MaxMP - stats.CurrentMP);
+            if (mpAmount <= 0)
+            {
+                resultText.text = "MP is already full.";
+                return;
+            }
+            int oldMP = stats.CurrentMP;
+            if (!inventory.TryRemoveItem(selectedIndex)) return;
+            stats.RestoreMP(mpAmount);
+            resultText.text = $"Used {item.ItemName}.\nRestored {stats.CurrentMP - oldMP} MP: {oldMP} -> {stats.CurrentMP}/{stats.MaxMP}";
+            return;
+        }
         bool heals = item.Effect == ItemEffect.RestoreHP ||
                      item.Effect == ItemEffect.RestoreHPAndDodgeSpeed;
         if (!heals)
@@ -133,7 +147,7 @@ public sealed class ExplorationInventoryMenu : MonoBehaviour
     private void RefreshMenu()
     {
         selectedIndex = Mathf.Clamp(selectedIndex, 0, Mathf.Max(0, inventory.Count - 1));
-        healthText.text = $"HP  {stats.CurrentHP}/{stats.MaxHP}";
+        healthText.text = $"HP {stats.CurrentHP}/{stats.MaxHP}  MP {stats.CurrentMP}/{stats.MaxMP}";
         countText.text = $"ITEMS  {inventory.Count}/{PlayerInventory.Capacity}";
         var items = inventory.Items;
         for (int i = 0; i < rows.Length; i++)
@@ -176,7 +190,7 @@ public sealed class ExplorationInventoryMenu : MonoBehaviour
         for (int i = 0; i < rows.Length; i++)
             rows[i] = Label("Item " + i, interior.transform, new Vector2(-300, 220 - i * 51), new Vector2(650, 48), "", 24);
         descriptionText = Label("Description", interior.transform, new Vector2(380, 0), new Vector2(540, 500), "", 27);
-        healthText = Label("Health", interior.transform, new Vector2(380, 285), new Vector2(540, 50), "", 30);
+        healthText = Label("Health", interior.transform, new Vector2(380, 285), new Vector2(540, 50), "", 24);
         resultText = Label("Use Result", interior.transform, new Vector2(0, -355), new Vector2(1300, 120), "", 24);
         panel.SetActive(false);
     }

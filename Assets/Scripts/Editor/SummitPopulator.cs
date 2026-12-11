@@ -37,6 +37,8 @@ public static class SummitPopulator
         foreach (string file in new[] { "GustVent", "StormRod", "GravityWell" }) ImportSprite(HazardArt + file + ".png");
         ImportSprite(ItemArt + "EmberWard.png");
         ImportSprite(ItemArt + "WardRing.png");
+        ImportSprite(ItemArt + "ManaPotion.png");
+        MakeManaPotion();
 
         Directory.CreateDirectory(DataFolder);
         MakeAttack<GaleCrosswindPattern>("GaleCrosswind", "Crosswind", 0.8f, 22f, 4);
@@ -191,6 +193,34 @@ public static class SummitPopulator
             }
             so.ApplyModifiedProperties();
         }
+    }
+
+    private const string ManaPotionPath = "Assets/Data/Items/(ITEM) Mana Potion.asset";
+
+    public static ItemData ManaPotion()
+    {
+        return AssetDatabase.LoadAssetAtPath<ItemData>(ManaPotionPath);
+    }
+
+    // The Mana Potion: an ordinary item (battle item menu and the exploration inventory both understand RestoreMP).
+    private static void MakeManaPotion()
+    {
+        Directory.CreateDirectory("Assets/Data/Items");
+        var item = ManaPotion();
+        if (item == null)
+        {
+            item = ScriptableObject.CreateInstance<ItemData>();
+            AssetDatabase.CreateAsset(item, ManaPotionPath);
+        }
+        var so = new SerializedObject(item);
+        so.FindProperty("itemName").stringValue = "Mana Potion";
+        so.FindProperty("description").stringValue = "Restores 10 MP.";
+        so.FindProperty("icon").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Sprite>(ItemArt + "ManaPotion.png");
+        so.FindProperty("effect").enumValueIndex = (int)ItemEffect.RestoreMP;
+        so.FindProperty("restoreAmount").intValue = 10;
+        so.FindProperty("dodgeSpeedMultiplier").floatValue = 1f;
+        so.ApplyModifiedProperties();
+        EditorUtility.SetDirty(item);
     }
 
     private static void PlaceWard(Transform parent, Vector2 position)
