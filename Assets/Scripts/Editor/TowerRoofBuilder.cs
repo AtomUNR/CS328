@@ -223,7 +223,8 @@ public static class TowerRoofBuilder
         }
 
         PlaceDragon(parent, dragon, layout);
-        SummitPopulator.Populate(parent);       // the new enemies, hazards and the Ember Ward power-up
+        SummitPopulator.Populate(parent);       // the acolytes and the Ember Ward power-up
+        SealDragon(parent);
     }
 
     // The dragon is the wizard boss's setup with a different picture: a 2D image standing at the top of the floor.
@@ -322,6 +323,27 @@ public static class TowerRoofBuilder
             fireObject.FindProperty("secondsBetweenLoops").floatValue = 4f;
             fireObject.ApplyModifiedProperties();
         }
+    }
+
+    // The dragon cannot be fought until every other enemy on the roof is defeated.
+    private static void SealDragon(Transform parent)
+    {
+        Transform dragon = parent.Find("Dragon");
+        Transform summit = parent.Find("Summit");
+        if (dragon == null || summit == null) return;
+        Monster[] others = summit.GetComponentsInChildren<Monster>(true);
+        if (others.Length == 0) return;
+
+        var seal = dragon.gameObject.GetComponent<DragonSeal>();
+        if (seal == null) seal = dragon.gameObject.AddComponent<DragonSeal>();
+        var so = new SerializedObject(seal);
+        SerializedProperty list = so.FindProperty("requiredEnemies");
+        list.arraySize = others.Length;
+        for (int i = 0; i < others.Length; i++) list.GetArrayElementAtIndex(i).objectReferenceValue = others[i];
+        so.FindProperty("battleManager").objectReferenceValue = Object.FindAnyObjectByType<BattleManager>();
+        so.FindProperty("labelFont").objectReferenceValue =
+            AssetDatabase.LoadAssetAtPath<TMPro.TMP_FontAsset>("Assets/Fonts/ENTIRE GAME FONT.asset");
+        so.ApplyModifiedProperties();
     }
 
     private static void SetLines(SerializedProperty array, params string[] lines)

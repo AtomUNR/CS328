@@ -62,3 +62,4 @@ Newest entry at the bottom. Format: `date - agent - branch`, then changed / unfi
 - Heads-up: falling reloads First Level, so player HP/stats reset like any other scene load.
 
 - Roof hazards removed (Gust Vents, Gravity Wells, Storm Rods): `SummitPopulator` no longer places them; the hazard scripts and `RoofProgress` stay in the project, unused. Level Select: Floor 2 now loads Tower Roof (Tower Climb is no longer reachable from the menu); the Floor 3 button and its editor script were removed.
+- Tower Roof: the dragon is sealed until all three acolytes are defeated (`World/DragonSeal.cs`, wired in `TowerRoofBuilder.SealDragon`). While sealed, Z does nothing near the dragon and a "DEFEAT ALL ENEMIES n/3" counter shows in front of it.
