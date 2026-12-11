@@ -267,9 +267,10 @@ public static class TowerRoofBuilder
         so.FindProperty("battleSprite").objectReferenceValue = sprite;
         so.FindProperty("xpReward").intValue = 1000;
         SerializedProperty attacks = so.FindProperty("attacks");
-        attacks.arraySize = 2;
+        attacks.arraySize = 3;
         attacks.GetArrayElementAtIndex(0).objectReferenceValue = SummitPopulator.Attack("DragonSkyfall");
         attacks.GetArrayElementAtIndex(1).objectReferenceValue = SummitPopulator.Attack("DragonFlameRing");
+        attacks.GetArrayElementAtIndex(2).objectReferenceValue = SummitPopulator.Attack("DragonBreath");
         so.FindProperty("moneyReward").intValue = 500;
         SetLines(so.FindProperty("normalDialogue"), "* The dragon unfurls its wings above the tower.", "* Smoke curls from the dragon's nostrils.", "* The dragon watches your every move.");
         SetLines(so.FindProperty("lowHealthDialogue"), "* The dragon's wings sag.", "* Its scales are cracked and smoking.", "* The dragon refuses to fall.");

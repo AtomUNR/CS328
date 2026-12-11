@@ -22,8 +22,10 @@ public static class DragonAttackSetup
         Directory.CreateDirectory(DataFolder);
         GameObject skyfallPrefab = MakePrefab<DragonSkyfallPattern>("DragonSkyfallPattern");
         GameObject ringPrefab = MakePrefab<DragonFlameRingPattern>("DragonFlameRingPattern");
-        MakeAttack("DragonSkyfall", "Skyfall", skyfallPrefab, FireFrames(), 1.1f, 9f, 10);
-        MakeAttack("DragonFlameRing", "Ring of Flame", ringPrefab, new List<Sprite>(), 0.9f, 9f, 10);
+        GameObject breathPrefab = MakePrefab<DragonBreathPattern>("DragonBreathPattern");
+        MakeAttack("DragonSkyfall", "Skyfall", skyfallPrefab, FireFrames(), 1.1f, 18f, 10);
+        MakeAttack("DragonFlameRing", "Ring of Flame", ringPrefab, new List<Sprite>(), 0.9f, 18f, 10);
+        MakeAttack("DragonBreath", "Triple Breath", breathPrefab, new List<Sprite>(), 0.9f, 16f, 10);
         AssetDatabase.SaveAssets();
         Debug.Log("Dragon attacks created in " + DataFolder + ". Next: Tools / Battle Tower / Dragon / Give attacks to Dragon.");
     }
@@ -44,16 +46,18 @@ public static class DragonAttackSetup
         }
         var skyfall = AssetDatabase.LoadAssetAtPath<EnemyAttackData>(DataFolder + "/DragonSkyfall.asset");
         var ring = AssetDatabase.LoadAssetAtPath<EnemyAttackData>(DataFolder + "/DragonFlameRing.asset");
-        if (skyfall == null || ring == null)
+        var breath = AssetDatabase.LoadAssetAtPath<EnemyAttackData>(DataFolder + "/DragonBreath.asset");
+        if (skyfall == null || ring == null || breath == null)
         {
             Debug.LogWarning("Run Tools / Battle Tower / Dragon / Create attacks first.");
             return;
         }
         var so = new SerializedObject(monster);
         SerializedProperty attacks = so.FindProperty("attacks");
-        attacks.arraySize = 2;
+        attacks.arraySize = 3;
         attacks.GetArrayElementAtIndex(0).objectReferenceValue = skyfall;
         attacks.GetArrayElementAtIndex(1).objectReferenceValue = ring;
+        attacks.GetArrayElementAtIndex(2).objectReferenceValue = breath;
         so.ApplyModifiedProperties();
         EditorUtility.SetDirty(monster);
         Debug.Log("Gave " + monster.name + " the Skyfall and Ring of Flame attacks (save the scene to keep them).", monster);

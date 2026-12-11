@@ -55,6 +55,12 @@ MonoBehaviour:
   trackingSpeed: 230
   blastRadius: 38
   spread: 95
+  scorchRadius: 30
+  scorchLife: 4.2
+  maxScorch: 9
+  finaleStart: 14
+  finaleIntervalScale: 0.7
+  finaleExtraFireballs: 2
   launchSound: {fileID: 0}
   impactSound: {fileID: 0}
   soundVolume: 0.7

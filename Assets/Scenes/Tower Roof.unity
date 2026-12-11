@@ -2822,7 +2822,7 @@ PrefabInstance:
       objectReference: {fileID: 21300000, guid: 7493f7ff0df146d4894622f9fada391e, type: 3}
     - target: {fileID: 4805679659103827614, guid: fcb37be7af1204e419ee1cd60ef64644, type: 3}
       propertyPath: attacks.Array.size
-      value: 2
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 4805679659103827614, guid: fcb37be7af1204e419ee1cd60ef64644, type: 3}
       propertyPath: 'attacks.Array.data[0]'
@@ -2832,6 +2832,10 @@ PrefabInstance:
       propertyPath: 'attacks.Array.data[1]'
       value: 
       objectReference: {fileID: 11400000, guid: 0623e9545e34f6d4cb146531fd11856c, type: 2}
+    - target: {fileID: 4805679659103827614, guid: fcb37be7af1204e419ee1cd60ef64644, type: 3}
+      propertyPath: 'attacks.Array.data[2]'
+      value: 
+      objectReference: {fileID: 11400000, guid: 3cb833b8a3e4b5f46a369f871aab69a7, type: 2}
     - target: {fileID: 4805679659103827614, guid: fcb37be7af1204e419ee1cd60ef64644, type: 3}
       propertyPath: 'normalDialogue.Array.data[0]'
       value: '* The dragon unfurls its wings above the tower.'

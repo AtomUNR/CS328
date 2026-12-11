@@ -56,6 +56,9 @@ MonoBehaviour:
   gapDegrees: 68
   gapTurnDegreesPerSecond: 40
   minimumGapWidth: 60
+  finaleStart: 14
+  chaseDelay: 1.15
+  chaseGapOffset: 85
   ringSound: {fileID: 0}
   hitSound: {fileID: 0}
   soundVolume: 0.7

@@ -26,6 +26,12 @@ public sealed class DragonFlameRingPattern : EnemyAttackPattern
     [Tooltip("Whatever the ring's size, the gap is never narrower than this many arena units.")]
     [SerializeField, Min(20f)] private float minimumGapWidth = 64f;
 
+    [Header("Finale")]
+    [Tooltip("In the last seconds every ring is chased by a second one whose gap is round the other side.")]
+    [SerializeField, Min(1f)] private float finaleStart = 14f;
+    [SerializeField, Min(0.3f)] private float chaseDelay = 1.15f;
+    [SerializeField, Range(40f, 140f)] private float chaseGapOffset = 85f;
+
     [Header("Sounds")]
     [SerializeField] private AudioClip ringSound;
     [SerializeField] private AudioClip hitSound;
@@ -44,13 +50,15 @@ public sealed class DragonFlameRingPattern : EnemyAttackPattern
     private readonly List<Ring> rings = new List<Ring>();
     private DodgePhaseController owner;
     private RectTransform arena;
-    private float ringTimer;
+    private float ringTimer, elapsed, chaseTimer = -1f, chaseGap;
 
     public override void Initialize(DodgePhaseController controller, RectTransform arenaArea)
     {
         owner = controller;
         arena = arenaArea;
         ringTimer = 0f;
+        elapsed = 0f;
+        chaseTimer = -1f;
         ClearProjectiles();
     }
 
@@ -62,11 +70,19 @@ public sealed class DragonFlameRingPattern : EnemyAttackPattern
     public override void Tick(float deltaTime, Vector2 essenceBefore, Vector2 essenceAfter, float essenceRadius)
     {
         if (owner == null || arena == null || deltaTime <= 0f) return;
+        elapsed += deltaTime;
+        bool finale = elapsed >= finaleStart;
         ringTimer -= deltaTime;
         if (ringTimer <= 0f)
         {
-            SpawnRing(essenceAfter);
-            ringTimer += ringInterval;
+            float gap = SpawnRing(essenceAfter, float.NaN);
+            ringTimer += ringInterval * (finale ? 1.25f : 1f);
+            if (finale) { chaseTimer = chaseDelay; chaseGap = gap + (Random.value < 0.5f ? -1f : 1f) * chaseGapOffset; }
+        }
+        if (chaseTimer > 0f)
+        {
+            chaseTimer -= deltaTime;
+            if (chaseTimer <= 0f) SpawnRing(essenceAfter, chaseGap);
         }
 
         float hit = fireballRadius + essenceRadius;
@@ -104,12 +120,13 @@ public sealed class DragonFlameRingPattern : EnemyAttackPattern
         }
     }
 
-    private void SpawnRing(Vector2 player)
+    // Returns the angle its gap opened at. `forcedGap` (not NaN) is used by the chasing ring in the finale.
+    private float SpawnRing(Vector2 player, float forcedGap)
     {
         PlaySfx(ringSound, soundVolume);
         // Open the gap a good way round the arena from the player (never where they already stand), to one side.
         float playerAngle = Mathf.Atan2(player.y, player.x) * Mathf.Rad2Deg;
-        float gap = playerAngle + (Random.value < 0.5f ? -1f : 1f) * Random.Range(70f, 125f);
+        float gap = float.IsNaN(forcedGap) ? playerAngle + (Random.value < 0.5f ? -1f : 1f) * Random.Range(70f, 125f) : forcedGap;
         var ring = new Ring
         {
             StartRadius = new Vector2(arena.rect.width, arena.rect.height).magnitude * 0.5f + fireballRadius,
@@ -124,6 +141,7 @@ public sealed class DragonFlameRingPattern : EnemyAttackPattern
             ring.Balls[i] = DragonFx.Make(transform, "FlameRingBall", DragonFx.Fireball, fireballRadius * 2f, new Color(1f, 1f, 1f, 0f));
         }
         rings.Add(ring);
+        return gap;
     }
 
     private void Remove(int index)

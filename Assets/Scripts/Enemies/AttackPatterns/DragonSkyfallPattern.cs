@@ -24,6 +24,17 @@ public sealed class DragonSkyfallPattern : EnemyAttackPattern
     [SerializeField, Min(10f)] private float blastRadius = 34f;
     [SerializeField, Min(10f)] private float spread = 95f;
 
+    [Header("Scorched ground")]
+    [Tooltip("Where a fireball lands the ground keeps burning for a while, so the arena fills up with fire.")]
+    [SerializeField, Min(10f)] private float scorchRadius = 30f;
+    [SerializeField, Min(0.5f)] private float scorchLife = 4.2f;
+    [SerializeField, Range(1, 14)] private int maxScorch = 9;
+
+    [Header("Finale")]
+    [SerializeField, Min(1f)] private float finaleStart = 14f;
+    [SerializeField, Range(0.3f, 1f)] private float finaleIntervalScale = 0.7f;
+    [SerializeField, Range(0, 4)] private int finaleExtraFireballs = 2;
+
     [Header("Sounds")]
     [SerializeField] private AudioClip launchSound;
     [SerializeField] private AudioClip impactSound;
@@ -39,7 +50,11 @@ public sealed class DragonSkyfallPattern : EnemyAttackPattern
         public Image Ring, Fill, Ball, Blast;
     }
 
+    private sealed class Scorch { public Image Fire; public Vector2 Position; public float Age; }
+
     private readonly List<Strike> strikes = new List<Strike>();
+    private readonly List<Scorch> scorches = new List<Scorch>();
+    private float elapsed;
     private DodgePhaseController owner;
     private RectTransform arena;
     private float volleyTimer;
@@ -49,6 +64,7 @@ public sealed class DragonSkyfallPattern : EnemyAttackPattern
         owner = controller;
         arena = arenaArea;
         volleyTimer = 0f;
+        elapsed = 0f;
         ClearProjectiles();
     }
 
@@ -61,11 +77,13 @@ public sealed class DragonSkyfallPattern : EnemyAttackPattern
     {
         if (owner == null || arena == null || deltaTime <= 0f) return;
 
+        elapsed += deltaTime;
+        bool finale = elapsed >= finaleStart;
         volleyTimer -= deltaTime;
         if (volleyTimer <= 0f)
         {
-            SpawnVolley(essenceAfter);
-            volleyTimer += volleyInterval;
+            SpawnVolley(essenceAfter, finale ? fireballsPerVolley + finaleExtraFireballs : fireballsPerVolley);
+            volleyTimer += volleyInterval * (finale ? finaleIntervalScale : 1f);
         }
 
         float hitRadius = blastRadius + essenceRadius;
@@ -106,6 +124,7 @@ public sealed class DragonSkyfallPattern : EnemyAttackPattern
                     s.Blast.enabled = true;
                     SetPosition(s.Blast, s.Target);
                     PlaySfx(impactSound, soundVolume);
+                    AddScorch(s.Target);
                     if ((essenceAfter - s.Target).sqrMagnitude <= hitRadius * hitRadius) owner.TryTakeHit();
                 }
             }
@@ -120,12 +139,40 @@ public sealed class DragonSkyfallPattern : EnemyAttackPattern
                 if (b >= 1f) Remove(i);
             }
         }
+
+        float burnHit = scorchRadius + essenceRadius * 0.7f;
+        for (int i = scorches.Count - 1; i >= 0; i--)
+        {
+            Scorch c = scorches[i];
+            c.Age += deltaTime;
+            if (c.Age >= scorchLife) { RemoveScorch(i); continue; }
+            float fade = Mathf.Clamp01((scorchLife - c.Age) / 0.6f);
+            float flicker = 0.75f + 0.25f * Mathf.Sin(c.Age * 17f + c.Position.x);
+            c.Fire.color = new Color(1f, Mathf.Lerp(0.35f, 0.6f, flicker - 0.5f), 0.08f, 0.5f * flicker * fade);
+            c.Fire.rectTransform.localScale = Vector3.one * (0.9f + 0.1f * flicker);
+            if (fade > 0.3f && (essenceAfter - c.Position).sqrMagnitude <= burnHit * burnHit) owner.TryTakeHit();
+        }
     }
 
-    private void SpawnVolley(Vector2 player)
+    private void AddScorch(Vector2 at)
+    {
+        if (scorches.Count >= maxScorch) RemoveScorch(0);
+        var scorch = new Scorch { Position = at };
+        scorch.Fire = DragonFx.Make(transform, "Scorch", DragonFx.Disc, scorchRadius * 2f, new Color(1f, 0.45f, 0.08f, 0.5f));
+        scorch.Fire.rectTransform.anchoredPosition = at;
+        scorches.Add(scorch);
+    }
+
+    private void RemoveScorch(int index)
+    {
+        if (scorches[index].Fire != null) Destroy(scorches[index].Fire.gameObject);
+        scorches.RemoveAt(index);
+    }
+
+    private void SpawnVolley(Vector2 player, int count)
     {
         PlaySfx(launchSound, soundVolume);
-        for (int i = 0; i < fireballsPerVolley; i++)
+        for (int i = 0; i < count; i++)
         {
             // The first ring is right on the player; the others are spread around them.
             Vector2 offset = i == 0 ? Vector2.zero : Random.insideUnitCircle.normalized * Random.Range(spread * 0.5f, spread);
@@ -166,5 +213,6 @@ public sealed class DragonSkyfallPattern : EnemyAttackPattern
     public override void ClearProjectiles()
     {
         for (int i = strikes.Count - 1; i >= 0; i--) Remove(i);
+        for (int i = scorches.Count - 1; i >= 0; i--) RemoveScorch(i);
     }
 }
