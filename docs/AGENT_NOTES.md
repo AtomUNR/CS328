@@ -99,3 +99,5 @@ Newest entry at the bottom. Format: `date - agent - branch`, then changed / unfi
 - Visual check: cannon sprites and boost chevrons rendered in First Level Play Mode with zero Console errors. Slow chevron orientation checked in code.
 - Codex is the only agent driving Unity for the cannon scale and stagger check. Cannons are 55% larger and fire on offset lanes. Pad art and trigger footprints are 25% larger.
 - Unity Play Mode confirmed the enlarged entrance art and a shot passing below the opposite cannon. Zero Console errors. Full traversal and the slow-pad visuals were not checked in this pass.
+- Codex is the only agent driving Unity for the Floor 2 lightning placement and checks.
+- Installed random lightning on the upper Tower Roof, with ice-blue pixel warning rings and branched bolts. Each strike checks the player capsule at its impact point once for 2 damage. The roof builder also places it. Verified random warning locations in Play Mode and zero Console errors. Direct-hit damage was reviewed in code but not observed in the play check.

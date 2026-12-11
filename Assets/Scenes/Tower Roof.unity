@@ -478,6 +478,9 @@ MonoBehaviour:
   startingMoney: 0
   xpPerLevel: 50
   attackDamage: 5
+  attackPerLevel: 1
+  maxHPPerLevel: 4
+  maxMPPerLevel: 3
 --- !u!114 &246472668
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1103,6 +1106,50 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!1 &652163518
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 652163519}
+  - component: {fileID: 652163520}
+  m_Layer: 0
+  m_Name: Roof Lightning
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &652163519
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 652163518}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2102718285}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &652163520
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 652163518}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 304ac775f720c2d44911103f7971f5b8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoofLightning
 --- !u!1 &685652792
 GameObject:
   m_ObjectHideFlags: 0
@@ -2811,16 +2858,16 @@ PrefabInstance:
       value: 1000
       objectReference: {fileID: 0}
     - target: {fileID: 4805679659103827614, guid: fcb37be7af1204e419ee1cd60ef64644, type: 3}
+      propertyPath: battleScale
+      value: 2.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 4805679659103827614, guid: fcb37be7af1204e419ee1cd60ef64644, type: 3}
       propertyPath: moneyReward
       value: 500
       objectReference: {fileID: 0}
     - target: {fileID: 4805679659103827614, guid: fcb37be7af1204e419ee1cd60ef64644, type: 3}
       propertyPath: monsterName
       value: Dragon
-      objectReference: {fileID: 0}
-    - target: {fileID: 4805679659103827614, guid: fcb37be7af1204e419ee1cd60ef64644, type: 3}
-      propertyPath: battleScale
-      value: 2.8
       objectReference: {fileID: 0}
     - target: {fileID: 4805679659103827614, guid: fcb37be7af1204e419ee1cd60ef64644, type: 3}
       propertyPath: battleSprite
@@ -3359,6 +3406,7 @@ Transform:
   - {fileID: 1606913895}
   - {fileID: 253636587}
   - {fileID: 1652688417}
+  - {fileID: 652163519}
   m_Father: {fileID: 63697313}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &3545318397397085724 stripped

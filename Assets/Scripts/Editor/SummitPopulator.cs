@@ -86,8 +86,31 @@ public static class SummitPopulator
             "* Ice cracks along the Acolyte's cloak.", "* The frost melts away.");
 
         // Layout: the player arrives at the portal (0,-0.7) at the bottom and the dragon waits at the top (0,5).
-        // The roof has no floor hazards and no Ember Ward pickup (both removed); the acolytes stand on the
-        // outer rim, so the middle stays the main path.
+        PlaceLightning(holder.transform);
+    }
+
+    [MenuItem("Tools/Battle Tower/Summit/Install Roof Lightning")]
+    public static void InstallLightning()
+    {
+        if (!UnityEditor.SceneManagement.EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+            return;
+
+        var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene(TowerRoofBuilder.ScenePath);
+        var summit = GameObject.Find("Summit");
+        if (summit == null)
+            throw new System.InvalidOperationException("Tower Roof is missing the Summit object.");
+
+        PlaceLightning(summit.transform);
+        UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene);
+        Debug.Log("Installed random lightning on Tower Roof.");
+    }
+
+    private static void PlaceLightning(Transform parent)
+    {
+        if (parent.GetComponentInChildren<RoofLightning>() != null) return;
+
+        var lightning = new GameObject("Roof Lightning", typeof(RoofLightning));
+        lightning.transform.SetParent(parent, false);
     }
 
     private static void PlaceAcolyte(Transform parent, string displayName, string spritePath, Vector2 feet, float worldHeight,
