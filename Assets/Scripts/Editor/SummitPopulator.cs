@@ -81,9 +81,8 @@ public static class SummitPopulator
             "* Ice cracks along the Acolyte's cloak.", "* The frost melts away.");
 
         // Layout: the player arrives at the portal (0,-0.7) at the bottom and the dragon waits at the top (0,5).
-        // The Ember Ward sits right by the arrival. The roof has no floor hazards (they were removed); the
-        // acolytes stand on the outer rim as optional fights, so the middle stays the main path.
-        PlaceWard(holder.transform, new Vector2(2.4f, -1.5f));
+        // The roof has no floor hazards and no Ember Ward pickup (both removed); the acolytes stand on the
+        // outer rim, so the middle stays the main path.
     }
 
     private static void PlaceAcolyte(Transform parent, string displayName, string spritePath, Vector2 feet, float worldHeight,
