@@ -110,3 +110,5 @@ Newest entry at the bottom. Format: `date - agent - branch`, then changed / unfi
 - First Level Flamethrower now uses Flame Stream: two warned, fixed-aim streams with the original character, flame sprites and audio. The Unity Play Mode check passed standing-still damage, sidestep avoidance, locked aim, audio cutoff, completion and cancellation. The check runs against existing scene assets.
 - Codex is the only agent driving Unity for the full-width Flame Stream sweep check.
 - Flame Stream now sweeps all the way left to right and back, with a one-second extinguished window at the midpoint of each three-second pass. Unity Play Mode confirmed both directions, stationary damage, a safe crossing during the break, audio cutoff and encounter completion.
+- Codex is the only agent driving Unity for the arrow check. Centered warning arrows point along the sweep. During the break, centered arrows point toward the side the flame has passed.
+- Unity Play Mode verified centered arrows point in the correct direction for both passes and the return crossing window.

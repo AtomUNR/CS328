@@ -223,6 +223,14 @@ public static class FlamethrowerBuildCheck
     private static float CurrentAngle() => (float)typeof(FlamethrowerSweepPattern)
         .GetMethod("Angle", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(pattern, new[] { Field("timer") });
 
+    private static void CheckArrowDirection(bool pointsRight)
+    {
+        var arrow = ((UnityEngine.UI.Image[])Field("chevrons"))[1];
+        Vector3 tip = arrow.rectTransform.localRotation * Vector3.down;
+        Check(arrow.enabled && (pointsRight ? tip.x : -tip.x) > 0.9f, "Sweep cue points in the wrong direction");
+        Check(Mathf.Abs(arrow.rectTransform.anchoredPosition.x) < 0.01f, "Sweep cue is not centered");
+    }
+
     private static void Tick()
     {
         try
@@ -243,6 +251,7 @@ public static class FlamethrowerBuildCheck
             {
                 Check(Field("phase").ToString() == "Warning" && player.Stats.CurrentHP == initialHP, "Warning deals damage or is missing");
                 Check(!pattern.GetComponent<AudioSource>().isPlaying, "Flame roar starts before ignition");
+                CheckArrowDirection(true);
                 ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(System.IO.Path.GetDirectoryName(Application.dataPath), "Temp", "FlamethrowerWarning.png"));
                 stage = 2;
             }
@@ -264,6 +273,7 @@ public static class FlamethrowerBuildCheck
             {
                 Check(Field("phase").ToString() == "Warning" && (int)Field("sweepIndex") == 1, "Second stream lacks a warning");
                 Check(!pattern.GetComponent<AudioSource>().isPlaying, "Flame roar continues through warning");
+                CheckArrowDirection(false);
                 hpAfterFirstStream = player.Stats.CurrentHP;
                 dodge.PushEssence(Vector2.left * 120f);
                 stage = 5;
@@ -278,6 +288,7 @@ public static class FlamethrowerBuildCheck
             {
                 Check(sampledAngle > 0f && Mathf.Abs(CurrentAngle()) < 0.01f, "Return sweep missed its midpoint pause");
                 Check(!pattern.GetComponent<AudioSource>().isPlaying, "Fire continued through the crossing window");
+                CheckArrowDirection(true);
                 dodge.PushEssence(Vector2.right * 240f);
                 stage = 10;
             }

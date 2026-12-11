@@ -192,22 +192,25 @@ public sealed class FlamethrowerSweepPattern : EnemyAttackPattern
             StartHalfWidth + streamLength * Spread, warning,
             new Color(1f, 0.43f, 0.09f, 0.3f * pulse));
         warningIcon.enabled = warning && warningIcons != null && warningIcons.Length > 0;
+        bool sweepsRight = sweepIndex % 2 == 0;
+        float startSide = sweepsRight ? -1f : 1f;
+        float warningInset = Mathf.Min(40f, arena.rect.width * 0.1f);
+        float warningX = arena.rect.center.x + startSide * (arena.rect.width * 0.5f - warningInset);
         if (warningIcon.enabled)
         {
             warningIcon.sprite = warningIcons[Mathf.FloorToInt(timer * 8f) % warningIcons.Length];
-            float entry = (origin.y - arena.rect.yMax + 45f) / -direction.y;
-            Vector2 point = origin + direction * entry;
-            warningIcon.rectTransform.anchoredPosition =
-                new Vector2(Mathf.Clamp(point.x, arena.rect.xMin + 32f, arena.rect.xMax - 32f), point.y);
+            warningIcon.rectTransform.anchoredPosition = new Vector2(warningX, arena.rect.yMax - 45f);
         }
         for (int i = 0; i < chevrons.Length; i++)
         {
             Image arrow = chevrons[i];
             arrow.enabled = (warning || crossing) && warningChevron != null;
             arrow.color = new Color(1f, 0.72f, 0.23f, pulse);
-            arrow.rectTransform.anchoredPosition = new Vector2((i - 1) * 48f, arena.rect.yMax - 45f);
-            bool pointsRight = (sweepIndex % 2 == 0) != crossing;
-            arrow.rectTransform.localRotation = Quaternion.Euler(0, 0, pointsRight ? -90f : 90f);
+            float spacing = Mathf.Min(48f, arena.rect.width / 9f);
+            arrow.rectTransform.anchoredPosition = new Vector2((i - 1) * spacing, arena.rect.yMax - 45f);
+            bool pointsRight = crossing ? !sweepsRight : sweepsRight;
+            // The source chevron points down, so positive Z rotation points it right.
+            arrow.rectTransform.localRotation = Quaternion.Euler(0, 0, pointsRight ? 90f : -90f);
         }
         for (int i = 0; i < flames.Length; i++)
         {
