@@ -61,7 +61,7 @@ MonoBehaviour:
   cycloneWarning: 0.9
   cycloneActive: 3
   pullRadius: 200
-  pullSpeed: 170
+  pullSpeed: 290
   coreRadius: 22
   innerOrbit: 80
   outerOrbit: 135

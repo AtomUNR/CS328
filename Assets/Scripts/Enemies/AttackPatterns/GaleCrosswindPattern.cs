@@ -31,7 +31,7 @@ public sealed class GaleCrosswindPattern : EnemyAttackPattern
     [SerializeField, Min(0.2f)] private float cycloneWarning = 0.9f;
     [SerializeField, Min(1f)] private float cycloneActive = 3.0f;
     [SerializeField, Min(50f)] private float pullRadius = 200f;
-    [SerializeField, Min(0f)] private float pullSpeed = 170f;
+    [SerializeField, Min(0f)] private float pullSpeed = 290f;
     [SerializeField, Min(4f)] private float coreRadius = 22f;
     [SerializeField, Min(20f)] private float innerOrbit = 80f;
     [SerializeField, Min(40f)] private float outerOrbit = 135f;
