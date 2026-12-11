@@ -2756,7 +2756,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3362714438815879546, guid: fcb37be7af1204e419ee1cd60ef64644, type: 3}
       propertyPath: maxHP
-      value: 200
+      value: 50
       objectReference: {fileID: 0}
     - target: {fileID: 4521510856688746198, guid: fcb37be7af1204e419ee1cd60ef64644, type: 3}
       propertyPath: m_LocalScale.x
@@ -2872,7 +2872,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7726786390393437222, guid: fcb37be7af1204e419ee1cd60ef64644, type: 3}
       propertyPath: maxHP
-      value: 200
+      value: 50
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

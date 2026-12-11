@@ -27,5 +27,5 @@ MonoBehaviour:
   windUpDuration: 0.5
   activeDuration: 8
   recoveryDuration: 0.5
-  damagePerHit: 5
+  damagePerHit: 3
   patternPrefab: {fileID: 5935370256937945955, guid: e6a19a87f41466d4496b33e1ff0d8d4e, type: 3}

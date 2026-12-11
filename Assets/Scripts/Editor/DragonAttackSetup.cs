@@ -23,9 +23,9 @@ public static class DragonAttackSetup
         GameObject skyfallPrefab = MakePrefab<DragonSkyfallPattern>("DragonSkyfallPattern");
         GameObject ringPrefab = MakePrefab<DragonFlameRingPattern>("DragonFlameRingPattern");
         GameObject breathPrefab = MakePrefab<DragonBreathPattern>("DragonBreathPattern");
-        MakeAttack("DragonSkyfall", "Skyfall", skyfallPrefab, FireFrames(), 1.1f, 18f, 10);
-        MakeAttack("DragonFlameRing", "Ring of Flame", ringPrefab, new List<Sprite>(), 0.9f, 18f, 10);
-        MakeAttack("DragonBreath", "Triple Breath", breathPrefab, new List<Sprite>(), 0.9f, 16f, 10);
+        MakeAttack("DragonSkyfall", "Skyfall", skyfallPrefab, FireFrames(), 1.1f, 18f, 5);
+        MakeAttack("DragonFlameRing", "Ring of Flame", ringPrefab, new List<Sprite>(), 0.9f, 18f, 5);
+        MakeAttack("DragonBreath", "Triple Breath", breathPrefab, new List<Sprite>(), 0.9f, 16f, 5);
         AssetDatabase.SaveAssets();
         Debug.Log("Dragon attacks created in " + DataFolder + ". Next: Tools / Battle Tower / Dragon / Give attacks to Dragon.");
     }

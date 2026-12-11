@@ -41,12 +41,12 @@ public static class SummitPopulator
         MakeManaPotion();
 
         Directory.CreateDirectory(DataFolder);
-        MakeAttack<GaleCrosswindPattern>("GaleCrosswind", "Crosswind", 0.8f, 22f, 4);
-        MakeAttack<EchoTrailPattern>("EchoAfterimage", "Afterimage", 0.8f, 16f, 4);
-        MakeAttack<FrostfieldPattern>("FrostfieldAttack", "Frostfield", 0.8f, 20f, 4);
-        MakeAttack<DeepFreezePattern>("DeepFreezeAttack", "Deep Freeze", 0.8f, 18f, 4);
-        MakeAttack<WhiteoutPattern>("WhiteoutAttack", "Whiteout", 0.8f, 18f, 4);
-        MakeAttack<IceSpikesPattern>("IceSpikesAttack", "Ice Spikes", 0.8f, 16f, 4);
+        MakeAttack<GaleCrosswindPattern>("GaleCrosswind", "Crosswind", 0.8f, 22f, 2);
+        MakeAttack<EchoTrailPattern>("EchoAfterimage", "Afterimage", 0.8f, 16f, 2);
+        MakeAttack<FrostfieldPattern>("FrostfieldAttack", "Frostfield", 0.8f, 20f, 2);
+        MakeAttack<DeepFreezePattern>("DeepFreezeAttack", "Deep Freeze", 0.8f, 18f, 2);
+        MakeAttack<WhiteoutPattern>("WhiteoutAttack", "Whiteout", 0.8f, 18f, 2);
+        MakeAttack<IceSpikesPattern>("IceSpikesAttack", "Ice Spikes", 0.8f, 16f, 2);
         DragonAttackSetup.CreateAttacks();
         AssetDatabase.SaveAssets();
     }

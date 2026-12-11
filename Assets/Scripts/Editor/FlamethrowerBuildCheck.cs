@@ -121,7 +121,7 @@ public static class FlamethrowerBuildCheck
             attackSo.FindProperty("windUpDuration").floatValue = 0.5f;
             attackSo.FindProperty("activeDuration").floatValue = 10f;
             attackSo.FindProperty("recoveryDuration").floatValue = 0.5f;
-            attackSo.FindProperty("damagePerHit").intValue = 4;
+            attackSo.FindProperty("damagePerHit").intValue = 2;
             attackSo.ApplyModifiedPropertiesWithoutUndo();
 
             Scene scene = SceneManager.GetSceneByPath("Assets/Scenes/First Level.unity");
