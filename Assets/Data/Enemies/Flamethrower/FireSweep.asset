@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4f2332ee319538f479fcbc9f8fe380dd, type: 3}
   m_Name: FireSweep
   m_EditorClassIdentifier: Assembly-CSharp::EnemyAttackData
-  attackName: Flamethrower Sweep
+  attackName: Flame Stream
   animationFrames:
   - {fileID: -2910323598088949028, guid: 6906e91d4c74d904582a003f692d9cd1, type: 3}
   - {fileID: 6824603056107053843, guid: 6906e91d4c74d904582a003f692d9cd1, type: 3}

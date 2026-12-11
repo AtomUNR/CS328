@@ -15,7 +15,6 @@ public sealed class FlamethrowerSweepPattern : EnemyAttackPattern
     [Min(1f)] public float sweepTime = 3f;
     [Min(0.1f)] public float recoveryTime = 0.5f;
     [Min(1)] public int sweepCount = 2;
-    [Range(25f, 75f)] public float sweepAngle = 65f;
     [Range(3f, 15f)] public float coneHalfAngle = 6f;
 
     public override bool ControlsEnemyAnimation => true;
@@ -35,7 +34,9 @@ public sealed class FlamethrowerSweepPattern : EnemyAttackPattern
     private Sprite restingSprite;
     private Vector2 origin;
     private float streamLength;
-    private const float StartHalfWidth = 6f;
+    private Vector2 direction;
+    private const float StartHalfWidth = 13f;
+    private float Spread => Mathf.Tan(coneHalfAngle * Mathf.Deg2Rad);
 
     public override void Initialize(DodgePhaseController controller, RectTransform arenaArea)
     {
@@ -50,7 +51,6 @@ public sealed class FlamethrowerSweepPattern : EnemyAttackPattern
         warningTime = Mathf.Max(0.5f, warningTime);
         sweepTime = Mathf.Max(1f, sweepTime);
         recoveryTime = Mathf.Max(0.1f, recoveryTime);
-        sweepAngle = Mathf.Clamp(sweepAngle, 25f, 75f);
         coneHalfAngle = Mathf.Clamp(coneHalfAngle, 3f, 15f);
         restingSprite = owner.EnemyImage != null ? owner.EnemyImage.sprite : null;
         origin = new Vector2(arena.rect.center.x, arena.rect.yMax + Mathf.Max(50f, arena.rect.height * 0.2f));
@@ -83,13 +83,19 @@ public sealed class FlamethrowerSweepPattern : EnemyAttackPattern
         phase = Phase.Warning;
         timer = 0f;
         sweepIndex = 0;
+        direction = Vector2.zero;
         PlaySfx(warningSound, soundVolume);
-        UpdateVisuals();
+        layer.gameObject.SetActive(false);
     }
 
     public override void Tick(float deltaTime, Vector2 essenceBefore, Vector2 essenceAfter, float essenceRadius)
     {
         if (layer == null || deltaTime <= 0f) return;
+        if (direction == Vector2.zero)
+        {
+            LockAim(essenceBefore);
+            layer.gameObject.SetActive(true);
+        }
         float remaining = deltaTime;
         while (remaining > 0f && phase != Phase.Done)
         {
@@ -99,7 +105,7 @@ public sealed class FlamethrowerSweepPattern : EnemyAttackPattern
             {
                 float startFraction = (deltaTime - remaining) / deltaTime;
                 float endFraction = (deltaTime - remaining + step) / deltaTime;
-                CheckHits(timer, timer + step, Vector2.Lerp(essenceBefore, essenceAfter, startFraction),
+                CheckHits(Vector2.Lerp(essenceBefore, essenceAfter, startFraction),
                     Vector2.Lerp(essenceBefore, essenceAfter, endFraction), essenceRadius);
             }
             timer += step;
@@ -107,13 +113,13 @@ public sealed class FlamethrowerSweepPattern : EnemyAttackPattern
             if (timer >= duration)
             {
                 timer = 0f;
-                NextPhase();
+                NextPhase(Vector2.Lerp(essenceBefore, essenceAfter, (deltaTime - remaining) / deltaTime));
             }
         }
         UpdateVisuals();
     }
 
-    private void NextPhase()
+    private void NextPhase(Vector2 essencePosition)
     {
         if (phase == Phase.Warning)
         {
@@ -130,38 +136,29 @@ public sealed class FlamethrowerSweepPattern : EnemyAttackPattern
         {
             sweepIndex++;
             phase = sweepIndex >= Mathf.Max(1, sweepCount) ? Phase.Done : Phase.Warning;
-            if (phase == Phase.Warning) PlaySfx(warningSound, soundVolume);
+            if (phase == Phase.Warning)
+            {
+                LockAim(essencePosition);
+                PlaySfx(warningSound, soundVolume);
+            }
         }
     }
 
-    private float Angle(float time)
+    private void LockAim(Vector2 target)
     {
-        float progress = Mathf.Clamp01(time / sweepTime);
-        if (sweepIndex % 2 != 0) progress = 1f - progress;
-        return Mathf.Lerp(-sweepAngle, sweepAngle, progress);
+        direction = (target - origin).normalized;
     }
 
-    private static Vector2 Forward(float angle)
+    private void CheckHits(Vector2 before, Vector2 after, float radius)
     {
-        float radians = angle * Mathf.Deg2Rad;
-        return new Vector2(Mathf.Sin(radians), -Mathf.Cos(radians));
-    }
-
-    private void CheckHits(float beforeTime, float afterTime, Vector2 before, Vector2 after, float radius)
-    {
-        float angleBefore = Angle(beforeTime);
-        float angleAfter = Angle(afterTime);
-        int steps = Mathf.Max(1, Mathf.CeilToInt(Mathf.Max(Mathf.Abs(angleAfter - angleBefore) / 1.5f,
-            Vector2.Distance(before, after) / Mathf.Max(2f, radius * 0.5f))));
-        float spread = Mathf.Tan(coneHalfAngle * Mathf.Deg2Rad);
+        int steps = Mathf.Max(1, Mathf.CeilToInt(Vector2.Distance(before, after) / Mathf.Max(2f, radius * 0.5f)));
         for (int i = 0; i <= steps; i++)
         {
             float fraction = (float)i / steps;
-            Vector2 direction = Forward(Mathf.Lerp(angleBefore, angleAfter, fraction));
             Vector2 relative = Vector2.Lerp(before, after, fraction) - origin;
             float along = Vector2.Dot(relative, direction);
             float sideways = Mathf.Abs(relative.x * direction.y - relative.y * direction.x);
-            float width = StartHalfWidth + Mathf.Clamp(along, 0f, streamLength) * spread;
+            float width = StartHalfWidth + Mathf.Clamp(along, 0f, streamLength) * Spread;
             if (along >= -radius && along <= streamLength + radius && sideways <= width + radius)
             {
                 owner.TryTakeHit();
@@ -174,35 +171,37 @@ public sealed class FlamethrowerSweepPattern : EnemyAttackPattern
     {
         bool firing = phase == Phase.Sweep;
         bool warning = phase == Phase.Warning;
-        float angle = Angle(firing ? timer : 0f);
-        Vector2 direction = Forward(angle);
+        float angle = Mathf.Atan2(direction.x, -direction.y) * Mathf.Rad2Deg;
         float pulse = 0.65f + 0.35f * Mathf.Abs(Mathf.Sin(timer * 12f));
         cone.enabled = firing || warning;
         cone.SetCone(origin, direction, streamLength, StartHalfWidth,
-            StartHalfWidth + streamLength * Mathf.Tan(coneHalfAngle * Mathf.Deg2Rad), warning,
-            new Color(1f, 0.58f, 0.12f, 0.18f * pulse));
+            StartHalfWidth + streamLength * Spread, warning,
+            new Color(1f, 0.43f, 0.09f, 0.3f * pulse));
         warningIcon.enabled = warning && warningIcons != null && warningIcons.Length > 0;
         if (warningIcon.enabled)
         {
             warningIcon.sprite = warningIcons[Mathf.FloorToInt(timer * 8f) % warningIcons.Length];
             float entry = (origin.y - arena.rect.yMax + 45f) / -direction.y;
-            warningIcon.rectTransform.anchoredPosition = origin + direction * entry;
+            Vector2 point = origin + direction * entry;
+            warningIcon.rectTransform.anchoredPosition =
+                new Vector2(Mathf.Clamp(point.x, arena.rect.xMin + 32f, arena.rect.xMax - 32f), point.y);
         }
         for (int i = 0; i < chevrons.Length; i++)
         {
             Image arrow = chevrons[i];
             arrow.enabled = warning && warningChevron != null;
             arrow.color = new Color(1f, 0.72f, 0.23f, pulse);
-            arrow.rectTransform.anchoredPosition = new Vector2((i - 1) * 48f, arena.rect.yMax - 45f);
-            arrow.rectTransform.localRotation = Quaternion.Euler(0, 0, sweepIndex % 2 == 0 ? 90f : -90f);
+            float entry = (origin.y - arena.rect.yMax + 85f) / -direction.y;
+            arrow.rectTransform.anchoredPosition = origin + direction * (entry + i * 65f);
+            arrow.rectTransform.localRotation = Quaternion.Euler(0, 0, angle + 180f);
         }
         for (int i = 0; i < flames.Length; i++)
         {
             Image flame = flames[i];
             flame.enabled = firing;
             if (!firing) continue;
-            float distance = Mathf.Repeat(i * streamLength / flames.Length + timer * 380f, streamLength);
-            float width = StartHalfWidth + distance * Mathf.Tan(coneHalfAngle * Mathf.Deg2Rad);
+            float distance = Mathf.Repeat(i * streamLength / flames.Length + timer * 540f, streamLength);
+            float width = StartHalfWidth + distance * Spread;
             flame.sprite = fireFrames[(Mathf.FloorToInt(timer * 12f) + i) % fireFrames.Length];
             flame.rectTransform.anchoredPosition = origin + direction * distance;
             flame.rectTransform.sizeDelta = new Vector2(width * 2.2f, Mathf.Max(90f, width * 2.4f));
@@ -218,7 +217,6 @@ public sealed class FlamethrowerSweepPattern : EnemyAttackPattern
         if (firing)
         {
             float progress = timer / sweepTime;
-            if (sweepIndex % 2 != 0) progress = 1f - progress;
             frame = 3 + Mathf.Min(2, Mathf.FloorToInt(progress * 3f));
         }
         if (phase == Phase.Recovery && timer < recoveryTime * 0.5f) frame = 6;

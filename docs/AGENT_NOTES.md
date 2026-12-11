@@ -106,3 +106,5 @@ Newest entry at the bottom. Format: `date - agent - branch`, then changed / unfi
 - Codex is the only agent driving Unity for cannon hit verification. Cannonballs sweep their visible radius against the player capsule, disappear on contact, and play a short impact ring.
 - Codex is the only agent checking Unity for the Guardian spear fix. One spear per wave now locks onto the essence X at warning time. Narrow arenas still get one aimed spear, and warning edge art lines up with its tint.
 - Unity recompiled with zero Console errors. Guardian battle hit and dodge behavior still needs a full Play Mode check.
+- Codex is the only agent driving Unity for the Flame Stream attack check.
+- First Level Flamethrower now uses Flame Stream: two warned, fixed-aim streams with the original character, flame sprites and audio. The Unity Play Mode check passed standing-still damage, sidestep avoidance, locked aim, audio cutoff, completion and cancellation. The check runs against existing scene assets.
