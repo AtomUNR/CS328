@@ -60,3 +60,5 @@ Newest entry at the bottom. Format: `date - agent - branch`, then changed / unfi
 - Fixed `Portal.Spawn`: the trigger collider was only added when a destination existed at Awake, so spawned portals (including the wizard's real
   one) never worked. The collider is now always added; a portal with no destination still ignores the player.
 - Heads-up: falling reloads First Level, so player HP/stats reset like any other scene load.
+
+- Roof hazards removed (Gust Vents, Gravity Wells, Storm Rods): `SummitPopulator` no longer places them; the hazard scripts and `RoofProgress` stay in the project, unused. Level Select: Floor 2 now loads Tower Roof (Tower Climb is no longer reachable from the menu); the Floor 3 button and its editor script were removed.

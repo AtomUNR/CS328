@@ -10,11 +10,6 @@ public class LevelSelectManager : MonoBehaviour
 
     public void LoadFloor2()
     {
-        SceneManager.LoadScene("Tower Climb");
-    }
-
-    public void LoadFloor3()
-    {
         SceneManager.LoadScene("Tower Roof");
     }
 

@@ -81,29 +81,9 @@ public static class SummitPopulator
             "* Ice cracks along the Acolyte's cloak.", "* The frost melts away.");
 
         // Layout: the player arrives at the portal (0,-0.7) at the bottom and the dragon waits at the top (0,5).
-        // The Ember Ward sits right by the arrival, then three symmetric "gates" guard the way up, one hazard
-        // type each, from bottom to top: wind, then pull, then lightning. The acolytes stand on the outer rim
-        // beside the gates as optional fights, so the middle stays the main path.
+        // The Ember Ward sits right by the arrival. The roof has no floor hazards (they were removed); the
+        // acolytes stand on the outer rim as optional fights, so the middle stays the main path.
         PlaceWard(holder.transform, new Vector2(2.4f, -1.5f));
-
-        // Gate 1 - Wind: two vents below the dais face each other across the carpet and blow in turns (half a
-        // cycle apart), with short, narrow lanes that end before the dais so nobody is pinned against it.
-        MakeHazard<GustVent>(holder.transform, "GustVent", HazardArt + "GustVent.png", new Vector2(-3.6f, -0.3f), 0f, 2.2f, null,
-            ("laneLength", 2.8f), ("laneWidth", 1.6f));
-        MakeHazard<GustVent>(holder.transform, "GustVent", HazardArt + "GustVent.png", new Vector2(3.6f, -0.3f), 180f, 2.2f, null,
-            ("laneLength", 2.8f), ("laneWidth", 1.6f), ("startDelay", 2.25f));
-
-        // Gate 2 - Pull: two wells whose fields just touch the carpet from either side.
-        MakeHazard<GravityWell>(holder.transform, "GravityWell", HazardArt + "GravityWell.png", new Vector2(-3.6f, 2.2f), 0f, 2.0f, null,
-            ("fieldRadius", 2.5f));
-        MakeHazard<GravityWell>(holder.transform, "GravityWell", HazardArt + "GravityWell.png", new Vector2(3.6f, 2.2f), 0f, 2.0f, null,
-            ("fieldRadius", 2.5f));
-
-        // Gate 3 - Lightning: two rods flank the dragon's doorstep and strike in turns.
-        MakeHazard<StormRod>(holder.transform, "StormRod", HazardArt + "StormRod.png", new Vector2(-2.4f, 4.3f), 0f, 1.8f,
-            new Vector2(0.5f, 0.35f), ("startDelay", 3.0f));
-        MakeHazard<StormRod>(holder.transform, "StormRod", HazardArt + "StormRod.png", new Vector2(2.4f, 4.3f), 0f, 1.8f,
-            new Vector2(0.5f, 0.35f), ("startDelay", 4.4f));
     }
 
     private static void PlaceAcolyte(Transform parent, string displayName, string spritePath, Vector2 feet, float worldHeight,
