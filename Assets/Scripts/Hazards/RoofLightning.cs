@@ -5,6 +5,8 @@ public sealed class RoofLightning : MonoBehaviour
     private const float WarningTime = 0.85f;
     private const float FlashTime = 0.18f;
     private static readonly Color IceBlue = new Color32(140, 211, 255, 255);
+    private static readonly Color WarningOrange = new Color32(255, 111, 40, 255);
+    private static readonly Color WarningGold = new Color32(255, 227, 77, 255);
     private static Sprite boltSprite;
     private Player player;
     private Collider2D playerBody;
@@ -22,8 +24,10 @@ public sealed class RoofLightning : MonoBehaviour
         battle = FindAnyObjectByType<BattleManager>();
 
         if (boltSprite == null) boltSprite = CreateBolt();
-        marker = HazardFx.Make(transform, "Strike mark", HazardFx.ThinRing, IceBlue, -22);
+        marker = HazardFx.Make(transform, "Strike mark", HazardFx.Ring, WarningOrange, -22);
         marker.transform.localScale = Vector3.one * 0.8f;
+        SpriteRenderer center = HazardFx.Make(marker.transform, "Impact point", HazardFx.Square, WarningGold, -21);
+        center.transform.localScale = Vector3.one * 0.16f;
         bolt = HazardFx.Make(transform, "Lightning bolt", boltSprite, Color.white, 240);
         Rest();
     }
@@ -44,7 +48,7 @@ public sealed class RoofLightning : MonoBehaviour
                 if (timeLeft <= 0f) MarkImpact();
                 break;
             case Phase.Warning:
-                marker.color = Color.Lerp(IceBlue, Color.white, Mathf.PingPong(timeLeft * 6f, 1f));
+                marker.color = Color.Lerp(WarningOrange, WarningGold, Mathf.PingPong(timeLeft * 6f, 1f));
                 if (timeLeft <= 0f) Strike();
                 break;
             case Phase.Strike:
@@ -63,7 +67,8 @@ public sealed class RoofLightning : MonoBehaviour
                                           Mathf.Clamp(center.y + 1.5f, 1.85f, 5.2f)));
         marker.transform.position = impact;
         bolt.transform.position = impact;
-        marker.enabled = true;
+        marker.color = WarningOrange;
+        marker.gameObject.SetActive(true);
         phase = Phase.Warning;
         timeLeft = WarningTime;
     }
@@ -72,7 +77,7 @@ public sealed class RoofLightning : MonoBehaviour
     {
         phase = Phase.Strike;
         timeLeft = FlashTime;
-        marker.enabled = false;
+        marker.gameObject.SetActive(false);
         bolt.enabled = true;
 
         // Damage is evaluated once, at the bolt tip. The warning ring and the visible
@@ -85,7 +90,8 @@ public sealed class RoofLightning : MonoBehaviour
     {
         phase = Phase.Rest;
         timeLeft = Random.Range(0.8f, 1.65f);
-        marker.enabled = bolt.enabled = false;
+        marker.gameObject.SetActive(false);
+        bolt.enabled = false;
     }
 
     private static Sprite CreateBolt()
