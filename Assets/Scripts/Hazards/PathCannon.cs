@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public sealed class PathCannon : MonoBehaviour
@@ -7,7 +8,8 @@ public sealed class PathCannon : MonoBehaviour
     private const float Cycle = 2.6f;
     private const float Warning = 0.65f;
     private const float Flight = 0.62f;
-    private const float HitRadius = 0.42f;
+    private const float BallRadius = 0.185f;
+    private const float ImpactTime = 0.19f;
     private const float CannonScale = 1.55f;
     private const float LaneOffset = 0.68f;
     private const float MuzzleInset = 0.6f * CannonScale;
@@ -15,9 +17,13 @@ public sealed class PathCannon : MonoBehaviour
     private static readonly Color Flash = new Color32(255, 181, 70, 255);
     private static Sprite cannonSprite;
     private Player player;
+    private CapsuleCollider2D playerBody;
     private BattleManager battle;
-    private SpriteRenderer left, right, shot;
+    private SpriteRenderer left, right, shot, impact;
+    private readonly List<RaycastHit2D> contacts = new();
+    private ContactFilter2D playerFilter;
     private float elapsed;
+    private float impactRemaining;
     private bool fromLeft = true;
     private bool hit;
 
@@ -26,11 +32,15 @@ public sealed class PathCannon : MonoBehaviour
     private void Start()
     {
         player = FindAnyObjectByType<Player>();
+        if (player != null && player.TryGetComponent(out playerBody))
+            playerFilter.SetLayerMask(1 << playerBody.gameObject.layer);
         battle = FindAnyObjectByType<BattleManager>();
         left = MakeCannon(-1);
         right = MakeCannon(1);
-        shot = Piece("Cannonball", Vector2.zero, Vector2.one * 0.37f, Flash, 8);
+        shot = Piece("Cannonball", Vector2.zero, Vector2.one * (BallRadius * 2f), Flash, 8);
+        impact = HazardFx.Make(transform, "Cannonball impact", HazardFx.Ring, Flash, 240);
         shot.enabled = false;
+        impact.enabled = false;
         elapsed = -delay;
     }
 
@@ -103,6 +113,15 @@ public sealed class PathCannon : MonoBehaviour
 
     private void Update()
     {
+        if (impactRemaining > 0f)
+        {
+            impactRemaining -= Time.deltaTime;
+            float progress = 1f - Mathf.Clamp01(impactRemaining / ImpactTime);
+            impact.transform.localScale = Vector3.one * Mathf.Lerp(0.35f, 1.1f, progress);
+            impact.color = new Color(Flash.r, Flash.g, Flash.b, 1f - progress);
+            impact.enabled = impactRemaining > 0f;
+        }
+
         if (HazardFx.PlayerBusy(player, battle))
         {
             shot.enabled = false;
@@ -118,19 +137,13 @@ public sealed class PathCannon : MonoBehaviour
         if (elapsed >= 0f && elapsed < Warning)
             (fromLeft ? left : right).color = Color.Lerp(Brass, Flash, Mathf.PingPong(elapsed * 8f, 1f));
 
-        if (elapsed >= Warning && previous < Warning + Flight)
+        if (!hit && elapsed >= Warning && previous < Warning + Flight)
         {
             Vector2 start = BallPosition(previous);
             Vector2 end = BallPosition(elapsed);
             shot.transform.localPosition = end;
             shot.enabled = elapsed < Warning + Flight;
-            Vector2 feet = transform.InverseTransformPoint(player.transform.position);
-            float closestX = Mathf.Clamp(feet.x, Mathf.Min(start.x, end.x), Mathf.Max(start.x, end.x));
-            if (!hit && (feet - new Vector2(closestX, end.y)).sqrMagnitude <= HitRadius * HitRadius)
-            {
-                hit = true;
-                HazardFx.Hurt(player, 2, Flash);
-            }
+            CheckImpact(transform.TransformPoint(start), transform.TransformPoint(end));
         }
 
         if (elapsed >= Cycle)
@@ -138,6 +151,28 @@ public sealed class PathCannon : MonoBehaviour
             elapsed -= Cycle;
             fromLeft = !fromLeft;
             hit = false;
+        }
+    }
+
+    private void CheckImpact(Vector2 start, Vector2 end)
+    {
+        if (playerBody == null) return;
+
+        Vector2 travel = end - start;
+        Physics2D.CircleCast(start, BallRadius, travel.normalized, playerFilter, contacts, travel.magnitude);
+        foreach (RaycastHit2D contact in contacts)
+        {
+            if (contact.collider != playerBody) continue;
+
+            hit = true;
+            shot.enabled = false;
+            impact.transform.position = contact.point;
+            impact.transform.localScale = Vector3.one * 0.35f;
+            impact.color = Flash;
+            impact.enabled = true;
+            impactRemaining = ImpactTime;
+            HazardFx.Hurt(player, 2, Flash);
+            return;
         }
     }
 
