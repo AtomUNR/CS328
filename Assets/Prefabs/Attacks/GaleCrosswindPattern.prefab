@@ -51,6 +51,20 @@ MonoBehaviour:
   windPeriod: 2.2
   warningTime: 0.55
   pushSpeed: 150
-  bladeInterval: 0.38
+  bladeInterval: 0.4
   bladeSpeed: 350
   bladeRadius: 13
+  windPhaseDuration: 5.2
+  fanInterval: 2.4
+  fanBlades: 5
+  fanSpread: 55
+  cycloneWarning: 0.9
+  cycloneActive: 3
+  pullRadius: 200
+  pullSpeed: 170
+  coreRadius: 22
+  innerOrbit: 80
+  outerOrbit: 135
+  bladesPerRing: 4
+  innerSpin: 2.4
+  outerSpin: -1.9
