@@ -21,6 +21,8 @@ public sealed class BattleHudController : MonoBehaviour
 
     [Header("Enemy and dialogue")]
     [SerializeField] private Image enemyImage;
+    private Vector2 enemyRestPosition;
+    private bool enemyRestCaptured;
     [SerializeField] private TMP_Text enemyNameText;
     [SerializeField] private TMP_Text dialogueText;
 
@@ -185,12 +187,25 @@ public sealed class BattleHudController : MonoBehaviour
     public void BeginBattle(
         Sprite enemySprite,
         string enemyName,
-        string openingLine)
+        string openingLine,
+        float enemyScale = 1f)
     {
         ShowMainMenu();
 
         if (enemyImage != null)
         {
+            // Scale about the centre, then lift by the growth so the feet stay put
+            // and the enemy grows upward instead of over the dialogue box.
+            RectTransform enemyRect = enemyImage.rectTransform;
+            if (!enemyRestCaptured)
+            {
+                enemyRestPosition = enemyRect.anchoredPosition;
+                enemyRestCaptured = true;
+            }
+            float scale = Mathf.Max(0.1f, enemyScale);
+            enemyRect.localScale = Vector3.one * scale;
+            enemyRect.anchoredPosition = enemyRestPosition
+                + new Vector2(0f, enemyRect.rect.height * (scale - 1f) * enemyRect.pivot.y);
             enemyImage.sprite = enemySprite;
             enemyImage.enabled = enemySprite != null;
         }

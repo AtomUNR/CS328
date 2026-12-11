@@ -2819,6 +2819,10 @@ PrefabInstance:
       value: Dragon
       objectReference: {fileID: 0}
     - target: {fileID: 4805679659103827614, guid: fcb37be7af1204e419ee1cd60ef64644, type: 3}
+      propertyPath: battleScale
+      value: 2.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 4805679659103827614, guid: fcb37be7af1204e419ee1cd60ef64644, type: 3}
       propertyPath: battleSprite
       value: 
       objectReference: {fileID: 21300000, guid: 7493f7ff0df146d4894622f9fada391e, type: 3}

@@ -6,6 +6,8 @@ public class Monster : MonoBehaviour
     [Header("Identity")]
     [SerializeField] private string monsterName = "Tower Guardian";
     [SerializeField] private Sprite battleSprite;
+    [Tooltip("How big the enemy is drawn on the battle screen (1 = normal).")]
+    [SerializeField, Min(0.1f)] private float battleScale = 1f;
 
     [Header("Combat")]
     [SerializeField, Min(0)] private int attackDamage = 5;
@@ -52,6 +54,7 @@ public class Monster : MonoBehaviour
 
     public string DisplayName => monsterName;
     public Sprite BattleSprite => battleSprite;
+    public float BattleScale => battleScale;
     public int AttackDamage => attackDamage;
     public int XPReward => xpReward;
     public int MoneyReward => moneyReward;

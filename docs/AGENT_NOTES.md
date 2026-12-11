@@ -87,3 +87,6 @@ Newest entry at the bottom. Format: `date - agent - branch`, then changed / unfi
 ## Enemy balance: BOSS/Dragon HP 50, enemy damage halved
 - BOSS prefab, Tower Climb dragon and Tower Roof dragon now have 50 max HP (Tower Climb dragon had two CharacterStats components; both set).
 - Every `EnemyAttackData` `damagePerHit` was halved (rounded up so none hit 0): 10->5, 5->3, 4->2, 3->2, 2->1. Editor generators (DragonAttackSetup, SummitPopulator, FlamethrowerBuildCheck) updated to match so re-running them doesn't undo it.
+
+## Battle sprite scale
+- `Monster.battleScale` (default 1) scales the enemy image on the battle screen; `BattleHudController.BeginBattle` applies it about the centre and lifts the image so its bottom edge stays put. Tower Roof hydra dragon = 2.8 (largest that fits above the dialogue box).
