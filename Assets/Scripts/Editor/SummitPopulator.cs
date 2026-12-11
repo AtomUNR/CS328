@@ -39,7 +39,7 @@ public static class SummitPopulator
         ImportSprite(ItemArt + "WardRing.png");
 
         Directory.CreateDirectory(DataFolder);
-        MakeAttack<GaleCrosswindPattern>("GaleCrosswind", "Crosswind", 0.8f, 18f, 4);
+        MakeAttack<GaleCrosswindPattern>("GaleCrosswind", "Crosswind", 0.8f, 22f, 4);
         MakeAttack<EchoTrailPattern>("EchoAfterimage", "Afterimage", 0.8f, 16f, 4);
         MakeAttack<FrostfieldPattern>("FrostfieldAttack", "Frostfield", 0.8f, 9f, 4);
         DragonAttackSetup.CreateAttacks();

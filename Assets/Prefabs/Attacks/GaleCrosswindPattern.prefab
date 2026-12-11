@@ -59,12 +59,10 @@ MonoBehaviour:
   fanBlades: 5
   fanSpread: 55
   cycloneWarning: 0.9
-  cycloneActive: 3
-  pullRadius: 200
-  pullSpeed: 290
-  coreRadius: 22
-  innerOrbit: 80
-  outerOrbit: 135
-  bladesPerRing: 4
-  innerSpin: 2.4
-  outerSpin: -1.9
+  cycloneActive: 5
+  pullSpeed: 650
+  holdRadius: 140
+  debrisInterval: 0.28
+  debrisStartRadius: 270
+  debrisInSpeed: 170
+  debrisSpin: 2.1

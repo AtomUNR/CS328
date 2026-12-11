@@ -29,15 +29,13 @@ public sealed class GaleCrosswindPattern : EnemyAttackPattern
 
     [Header("Cyclone")]
     [SerializeField, Min(0.2f)] private float cycloneWarning = 0.9f;
-    [SerializeField, Min(1f)] private float cycloneActive = 3.0f;
-    [SerializeField, Min(50f)] private float pullRadius = 200f;
-    [SerializeField, Min(0f)] private float pullSpeed = 290f;
-    [SerializeField, Min(4f)] private float coreRadius = 22f;
-    [SerializeField, Min(20f)] private float innerOrbit = 80f;
-    [SerializeField, Min(40f)] private float outerOrbit = 135f;
-    [SerializeField, Range(2, 8)] private int bladesPerRing = 4;
-    [SerializeField] private float innerSpin = 2.4f;      // radians a second (clockwise if negative)
-    [SerializeField] private float outerSpin = -1.9f;
+    [SerializeField, Min(1f)] private float cycloneActive = 5.0f;
+    [SerializeField, Min(100f)] private float pullSpeed = 650f;     // faster than the essence, so it can't be outrun
+    [SerializeField, Min(10f)] private float holdRadius = 140f;      // inside this the pull eases off so you can still sidestep
+    [SerializeField, Min(0.05f)] private float debrisInterval = 0.28f;
+    [SerializeField, Min(100f)] private float debrisStartRadius = 270f;
+    [SerializeField, Min(20f)] private float debrisInSpeed = 170f;
+    [SerializeField] private float debrisSpin = 2.1f;               // radians a second around the middle
 
     private sealed class Blade
     {
@@ -60,7 +58,10 @@ public sealed class GaleCrosswindPattern : EnemyAttackPattern
     private bool warning;
     private Mode mode;
     private Vector2 cycloneCenter;
-    private Image arrow, field, core;
+    private Image arrow, core;
+    private readonly List<Orbiter> inflow = new List<Orbiter>();
+    private readonly List<Image> pullRings = new List<Image>();
+    private float debrisTimer;
 
     private static readonly Color Teal = new Color32(70, 190, 178, 255);
     private static readonly Color TealLight = new Color32(190, 245, 235, 255);
@@ -206,27 +207,20 @@ public sealed class GaleCrosswindPattern : EnemyAttackPattern
     {
         mode = Mode.CycloneWarning;
         modeTimer = 0f;
-        // Opens beside the essence: close enough that its pull reaches you, but not on top of you (the outer
-        // ring of blades is 135 wide, so you start just outside it). The rings need room, so keep it near the middle.
-        float side = Random.value < 0.5f ? -1f : 1f;
-        if (Mathf.Abs(essence.x + side * 170f) > halfW * 0.85f) side = -side;
-        cycloneCenter = new Vector2(essence.x + side * Random.Range(150f, 190f),
-            Mathf.Clamp(essence.y * 0.4f + Random.Range(-30f, 30f), -halfH * 0.35f, halfH * 0.35f));
-        field = DragonFx.Make(transform, "CycloneField", DragonFx.Disc, pullRadius * 2f, new Color(Teal.r, Teal.g, Teal.b, 0.1f));
-        field.rectTransform.anchoredPosition = cycloneCenter;
-        core = DragonFx.Make(transform, "CycloneCore", DragonFx.Disc, coreRadius * 2f, TealDark);
+        debrisTimer = 0.3f;
+        // Always dead centre: wherever you are, you get dragged to the middle of the arena.
+        cycloneCenter = Vector2.zero;
+        core = DragonFx.Make(transform, "CycloneCore", DragonFx.Disc, 44f, TealDark);
         core.rectTransform.anchoredPosition = cycloneCenter;
-        for (int ring = 0; ring < 2; ring++)
+        // Rings that keep shrinking toward the middle, and streaks of wind spiralling in, so the pull reads at a glance.
+        for (int i = 0; i < 3; i++)
+            pullRings.Add(DragonFx.Make(transform, "CyclonePullRing", DragonFx.Ring, 100f, new Color(TealLight.r, TealLight.g, TealLight.b, 0f)));
+        for (int i = 0; i < 22; i++)
         {
-            float radius = ring == 0 ? innerOrbit : outerOrbit;
-            float spin = ring == 0 ? innerSpin : outerSpin;
-            for (int i = 0; i < bladesPerRing; i++)
-            {
-                var orbiter = new Orbiter { Radius = radius, Speed = spin, Angle = (i + ring * 0.5f) * Mathf.PI * 2f / bladesPerRing };
-                orbiter.Picture = DragonFx.Make(transform, "CycloneBlade", HazardFx.Square, bladeRadius * 1.6f, TealLight);
-                orbiter.Picture.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 45f);
-                orbiters.Add(orbiter);
-            }
+            var o = new Orbiter { Angle = Random.value * Mathf.PI * 2f, Radius = Random.Range(40f, 380f), Speed = debrisSpin * 0.8f };
+            o.Picture = DragonFx.Make(transform, "CycloneInflow", HazardFx.Square, 0f, new Color(TealLight.r, TealLight.g, TealLight.b, 0f));
+            o.Picture.rectTransform.sizeDelta = new Vector2(30f, 3f);
+            inflow.Add(o);
         }
         // Wind blades still in flight are swept away so the cyclone is the only thing to read.
         foreach (Blade b in blades) if (b.Picture != null) Destroy(b.Picture.gameObject);
@@ -246,41 +240,79 @@ public sealed class GaleCrosswindPattern : EnemyAttackPattern
 
     private void TickCyclone(float deltaTime, Vector2 essence, float essenceRadius, float bladeHit)
     {
-        if (mode == Mode.Wind || field == null) return;
+        if (mode == Mode.Wind || core == null) return;
         bool active = mode == Mode.CycloneActive;
-        float pulse = 0.5f + 0.5f * Mathf.Sin(Time.time * 18f);
-        field.color = new Color(Teal.r, Teal.g, Teal.b, active ? 0.14f : 0.05f + 0.12f * pulse);
-        core.color = active ? TealDark : new Color(TealDark.r, TealDark.g, TealDark.b, 0.3f + 0.5f * pulse);
+        float t = Time.time;
+        float pulse = 0.5f + 0.5f * Mathf.Sin(t * 14f);
+        // The middle is a calm eye: it never hurts, it only tells you where you are being taken.
+        core.color = new Color(TealDark.r, TealDark.g, TealDark.b, active ? 0.8f : 0.25f + 0.4f * pulse);
+        core.rectTransform.localScale = Vector3.one * (1f + 0.15f * Mathf.Sin(t * 9f));
 
-        foreach (Orbiter o in orbiters)
+        for (int i = 0; i < pullRings.Count; i++)
         {
-            // Blades only appear (fade in) during the warning so nothing is solid before the cyclone is.
-            o.Angle += o.Speed * deltaTime;
-            Vector2 position = cycloneCenter + new Vector2(Mathf.Cos(o.Angle), Mathf.Sin(o.Angle)) * o.Radius;
-            o.Picture.rectTransform.anchoredPosition = position;
-            o.Picture.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 45f + o.Angle * Mathf.Rad2Deg);
-            o.Picture.color = new Color(TealLight.r, TealLight.g, TealLight.b, active ? 1f : 0.3f);
-            if (active && (essence - position).sqrMagnitude <= bladeHit * bladeHit) owner.TryTakeHit();
+            float phase = Mathf.Repeat(t * 0.9f + i / (float)pullRings.Count, 1f);   // 0 = far out, 1 = at the middle
+            float size = Mathf.Lerp(760f, 60f, phase * phase);
+            pullRings[i].rectTransform.sizeDelta = new Vector2(size, size);
+            pullRings[i].rectTransform.anchoredPosition = cycloneCenter;
+            pullRings[i].color = new Color(TealLight.r, TealLight.g, TealLight.b, (active ? 0.4f : 0.15f) * Mathf.Sin(phase * Mathf.PI));
         }
+
+        foreach (Orbiter o in inflow)
+        {
+            o.Angle += o.Speed * deltaTime;
+            o.Radius -= (active ? 430f : 170f) * deltaTime;
+            if (o.Radius < 25f) { o.Radius = Random.Range(300f, 400f); o.Angle = Random.value * Mathf.PI * 2f; }
+            Vector2 offset = new Vector2(Mathf.Cos(o.Angle), Mathf.Sin(o.Angle)) * o.Radius;
+            o.Picture.rectTransform.anchoredPosition = cycloneCenter + offset;
+            // Lay the streak along the spiral so it points into the eye.
+            o.Picture.rectTransform.localRotation = Quaternion.Euler(0f, 0f, o.Angle * Mathf.Rad2Deg + 90f + 28f);
+            o.Picture.color = new Color(TealLight.r, TealLight.g, TealLight.b, Mathf.Clamp01(o.Radius / 120f) * (active ? 0.75f : 0.25f));
+        }
+
         if (!active) return;
 
+        // The pull: stronger than the essence's own speed everywhere, so you cannot run from it. It eases off close to
+        // the middle (spring-like), leaving a small pocket to sidestep in.
         Vector2 toCenter = cycloneCenter - essence;
         float distance = toCenter.magnitude;
-        if (distance < pullRadius && distance > 1f)
+        if (distance > 0.5f)
         {
-            float pull = pullSpeed * (1f - distance / pullRadius);
-            owner.PushEssence(toCenter / distance * pull * deltaTime);
+            float step = Mathf.Min(distance, pullSpeed * Mathf.Clamp01(distance / holdRadius) * deltaTime);
+            owner.PushEssence(toCenter / distance * step);
         }
-        if (distance <= coreRadius + essenceRadius) owner.TryTakeHit();
+
+        // Debris spirals in through the middle: that is what you dodge once you have been dragged there.
+        debrisTimer -= deltaTime;
+        if (debrisTimer <= 0f && modeTimer < cycloneActive - 0.9f)
+        {
+            debrisTimer += debrisInterval;
+            var d = new Orbiter { Angle = Random.value * Mathf.PI * 2f, Radius = debrisStartRadius, Speed = debrisSpin * (Random.value < 0.5f ? 1f : -1f) };
+            d.Picture = DragonFx.Make(transform, "CycloneBlade", HazardFx.Square, bladeRadius * 1.6f, TealLight);
+            d.Picture.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 45f);
+            orbiters.Add(d);
+        }
+        for (int i = orbiters.Count - 1; i >= 0; i--)
+        {
+            Orbiter d = orbiters[i];
+            d.Angle += d.Speed * deltaTime;
+            d.Radius -= debrisInSpeed * deltaTime;
+            if (d.Radius < 6f) { Destroy(d.Picture.gameObject); orbiters.RemoveAt(i); continue; }
+            Vector2 position = cycloneCenter + new Vector2(Mathf.Cos(d.Angle), Mathf.Sin(d.Angle)) * d.Radius;
+            d.Picture.rectTransform.anchoredPosition = position;
+            d.Picture.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 45f + d.Angle * Mathf.Rad2Deg * 2f);
+            if ((essence - position).sqrMagnitude <= bladeHit * bladeHit) owner.TryTakeHit();
+        }
     }
 
     private void ClearCyclone()
     {
         foreach (Orbiter o in orbiters) if (o.Picture != null) Destroy(o.Picture.gameObject);
         orbiters.Clear();
-        if (field != null) Destroy(field.gameObject);
+        foreach (Orbiter o in inflow) if (o.Picture != null) Destroy(o.Picture.gameObject);
+        inflow.Clear();
+        foreach (Image r in pullRings) if (r != null) Destroy(r.gameObject);
+        pullRings.Clear();
         if (core != null) Destroy(core.gameObject);
-        field = null;
         core = null;
     }
 
