@@ -208,9 +208,8 @@ public sealed class FlamethrowerSweepPattern : EnemyAttackPattern
             arrow.color = new Color(1f, 0.72f, 0.23f, pulse);
             float spacing = Mathf.Min(48f, arena.rect.width / 9f);
             arrow.rectTransform.anchoredPosition = new Vector2((i - 1) * spacing, arena.rect.yMax - 45f);
-            bool pointsRight = crossing ? !sweepsRight : sweepsRight;
             // The source chevron points down, so positive Z rotation points it right.
-            arrow.rectTransform.localRotation = Quaternion.Euler(0, 0, pointsRight ? 90f : -90f);
+            arrow.rectTransform.localRotation = Quaternion.Euler(0, 0, sweepsRight ? 90f : -90f);
         }
         for (int i = 0; i < flames.Length; i++)
         {

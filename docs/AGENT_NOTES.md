@@ -112,3 +112,5 @@ Newest entry at the bottom. Format: `date - agent - branch`, then changed / unfi
 - Flame Stream now sweeps all the way left to right and back, with a one-second extinguished window at the midpoint of each three-second pass. Unity Play Mode confirmed both directions, stationary damage, a safe crossing during the break, audio cutoff and encounter completion.
 - Codex is the only agent driving Unity for the arrow check. Centered warning arrows point along the sweep. During the break, centered arrows point toward the side the flame has passed.
 - Unity Play Mode verified centered arrows point in the correct direction for both passes and the return crossing window.
+- Follow-up: the midpoint cue now keeps the direction the fire will move when it resumes. During return passes, the centered warnings and pause arrows both point left.
+- Re-ran the Play Mode check and verified that the return warning and midpoint cue both point left.

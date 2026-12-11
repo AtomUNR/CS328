@@ -288,7 +288,7 @@ public static class FlamethrowerBuildCheck
             {
                 Check(sampledAngle > 0f && Mathf.Abs(CurrentAngle()) < 0.01f, "Return sweep missed its midpoint pause");
                 Check(!pattern.GetComponent<AudioSource>().isPlaying, "Fire continued through the crossing window");
-                CheckArrowDirection(true);
+                CheckArrowDirection(false);
                 dodge.PushEssence(Vector2.right * 240f);
                 stage = 10;
             }
