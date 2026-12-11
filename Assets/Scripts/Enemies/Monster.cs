@@ -56,6 +56,22 @@ public class Monster : MonoBehaviour
     public int XPReward => xpReward;
     public int MoneyReward => moneyReward;
 
+    /// <summary>The names of this monster's attacks, once each, in the order it uses them.</summary>
+    public string AttackNamesText
+    {
+        get
+        {
+            var names = new System.Collections.Generic.List<string>();
+            if (attacks != null)
+            {
+                foreach (EnemyAttackData attack in attacks)
+                    if (attack != null && !string.IsNullOrWhiteSpace(attack.AttackName) && !names.Contains(attack.AttackName))
+                        names.Add(attack.AttackName);
+            }
+            return names.Count == 0 ? "?" : string.Join(", ", names);
+        }
+    }
+
     /// <summary>What this monster's attacks actually deal per hit, e.g. "3" or "3-5".</summary>
     public string DamagePerHitText
     {
