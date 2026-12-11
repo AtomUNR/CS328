@@ -48,11 +48,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b7c53dba954ddbe41a732f99a5c04b1d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EchoTrailPattern
-  echoInterval: 1.7
-  echoLifetime: 5.2
-  fadeIn: 0.6
+  echoInterval: 1.3
+  echoLifetime: 6
+  fadeIn: 0.45
   echoRadius: 15
   delays:
-  - 0.9
-  - 1.5
-  - 2.1
+  - 0.8
+  - 1.3
+  - 1.8

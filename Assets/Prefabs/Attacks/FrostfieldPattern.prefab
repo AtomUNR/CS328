@@ -48,11 +48,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 668d70bb067bade4db860e0e7e8961a0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FrostfieldPattern
-  poolInterval: 2
-  maxPools: 3
-  poolRadius: 72
+  poolInterval: 1.6
+  maxPools: 4
+  poolRadius: 80
   poolLifetime: 6
-  slowFactor: 0.38
-  icicleInterval: 0.75
-  icicleWarning: 0.55
-  icicleSpeed: 1100
+  slowFactor: 0.32
+  icicleInterval: 0.58
+  icicleWarning: 0.45
+  icicleSpeed: 1250

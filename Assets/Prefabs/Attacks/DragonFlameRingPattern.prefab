@@ -48,14 +48,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1ed996bcb60da8444aacebc12a792611, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DragonFlameRingPattern
-  ringInterval: 2.1
-  closeInTime: 3.4
+  ringInterval: 1.8
+  closeInTime: 3.0
   fadeInTime: 0.7
-  fireballsPerRing: 26
+  fireballsPerRing: 30
   fireballRadius: 11
-  gapDegrees: 78
-  gapTurnDegreesPerSecond: 32
-  minimumGapWidth: 64
+  gapDegrees: 68
+  gapTurnDegreesPerSecond: 40
+  minimumGapWidth: 60
   ringSound: {fileID: 0}
   hitSound: {fileID: 0}
   soundVolume: 0.7
