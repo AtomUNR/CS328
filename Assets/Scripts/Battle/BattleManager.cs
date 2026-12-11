@@ -185,7 +185,8 @@ public class BattleManager : MonoBehaviour
         battleHUD.BeginBattle(
             monster.BattleSprite,
             monster.DisplayName,
-            monster.GetNextDialogue()
+            monster.GetNextDialogue(),
+            monster.BattleScale
         );
 
         return true;
