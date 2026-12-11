@@ -68,7 +68,13 @@ public sealed class Portal : MonoBehaviour
         inner.localScale = Vector3.one * size * 0.62f * pulse * open;
     }
 
-    private void OnTriggerEnter2D(Collider2D other)
+    private void OnTriggerEnter2D(Collider2D other) { TryEnter(other); }
+
+    // The wizard's portal appears while the battle is still wrapping up, with the player standing next to it:
+    // keep checking while they stay inside, or they would have to step out and back in.
+    private void OnTriggerStay2D(Collider2D other) { TryEnter(other); }
+
+    private void TryEnter(Collider2D other)
     {
         if (used || string.IsNullOrEmpty(destinationScene)) return;
         if (other.GetComponentInParent<Player>() == null) return;
