@@ -34,7 +34,11 @@ public sealed class FlamethrowerSweepPattern : EnemyAttackPattern
     private Sprite restingSprite;
     private Vector2 origin;
     private float streamLength;
-    private Vector2 direction;
+    private float edgeAngle;
+    private bool streamPlaying;
+    private float CrossingTime => Mathf.Min(1f, sweepTime / 3f);
+    private float HalfSweep => (sweepTime - CrossingTime) * 0.5f;
+    private float CrossingEnd => HalfSweep + CrossingTime;
     private const float StartHalfWidth = 13f;
     private float Spread => Mathf.Tan(coneHalfAngle * Mathf.Deg2Rad);
 
@@ -54,7 +58,9 @@ public sealed class FlamethrowerSweepPattern : EnemyAttackPattern
         coneHalfAngle = Mathf.Clamp(coneHalfAngle, 3f, 15f);
         restingSprite = owner.EnemyImage != null ? owner.EnemyImage.sprite : null;
         origin = new Vector2(arena.rect.center.x, arena.rect.yMax + Mathf.Max(50f, arena.rect.height * 0.2f));
-        streamLength = arena.rect.size.magnitude + 150f;
+        Vector2 farCorner = new Vector2(arena.rect.xMax, arena.rect.yMin) - origin;
+        streamLength = farCorner.magnitude + 32f;
+        edgeAngle = Mathf.Atan2(farCorner.x, origin.y - arena.rect.yMax) * Mathf.Rad2Deg;
         var layerObject = new GameObject("FlamethrowerStream", typeof(RectTransform));
         layer = (RectTransform)layerObject.transform;
         layer.SetParent(transform, false);
@@ -83,78 +89,84 @@ public sealed class FlamethrowerSweepPattern : EnemyAttackPattern
         phase = Phase.Warning;
         timer = 0f;
         sweepIndex = 0;
-        direction = Vector2.zero;
         PlaySfx(warningSound, soundVolume);
-        layer.gameObject.SetActive(false);
+        UpdateVisuals();
     }
 
     public override void Tick(float deltaTime, Vector2 essenceBefore, Vector2 essenceAfter, float essenceRadius)
     {
         if (layer == null || deltaTime <= 0f) return;
-        if (direction == Vector2.zero)
-        {
-            LockAim(essenceBefore);
-            layer.gameObject.SetActive(true);
-        }
         float remaining = deltaTime;
         while (remaining > 0f && phase != Phase.Done)
         {
             float duration = phase == Phase.Warning ? warningTime : phase == Phase.Sweep ? sweepTime : recoveryTime;
-            float step = Mathf.Min(remaining, duration - timer);
-            if (phase == Phase.Sweep)
+            float boundary = duration;
+            if (phase == Phase.Sweep && timer < CrossingEnd)
+                boundary = timer < HalfSweep ? HalfSweep : CrossingEnd;
+            float step = Mathf.Min(remaining, boundary - timer);
+            if (phase == Phase.Sweep && IsFiring(timer))
             {
                 float startFraction = (deltaTime - remaining) / deltaTime;
                 float endFraction = (deltaTime - remaining + step) / deltaTime;
-                CheckHits(Vector2.Lerp(essenceBefore, essenceAfter, startFraction),
+                CheckHits(timer, timer + step, Vector2.Lerp(essenceBefore, essenceAfter, startFraction),
                     Vector2.Lerp(essenceBefore, essenceAfter, endFraction), essenceRadius);
             }
-            timer += step;
+            timer = step >= boundary - timer ? boundary : timer + step;
             remaining -= step;
             if (timer >= duration)
             {
                 timer = 0f;
-                NextPhase(Vector2.Lerp(essenceBefore, essenceAfter, (deltaTime - remaining) / deltaTime));
+                NextPhase();
             }
         }
         UpdateVisuals();
     }
 
-    private void NextPhase(Vector2 essencePosition)
+    private void NextPhase()
     {
         if (phase == Phase.Warning)
         {
             phase = Phase.Sweep;
-            streamAudio.volume = 0f;
-            if (flamethrowerLoop != null) streamAudio.Play();
         }
         else if (phase == Phase.Sweep)
         {
             phase = Phase.Recovery;
-            streamAudio.Stop();
         }
         else
         {
             sweepIndex++;
             phase = sweepIndex >= Mathf.Max(1, sweepCount) ? Phase.Done : Phase.Warning;
             if (phase == Phase.Warning)
-            {
-                LockAim(essencePosition);
                 PlaySfx(warningSound, soundVolume);
-            }
         }
     }
 
-    private void LockAim(Vector2 target)
+    private bool IsFiring(float time) => time < HalfSweep || time >= CrossingEnd;
+
+    private float Angle(float time)
     {
-        direction = (target - origin).normalized;
+        float activeTime = time < HalfSweep ? time : Mathf.Max(HalfSweep, time - CrossingTime);
+        float progress = Mathf.Clamp01(activeTime / (2f * HalfSweep));
+        float angle = Mathf.Lerp(-edgeAngle, edgeAngle, progress);
+        return sweepIndex % 2 == 0 ? angle : -angle;
     }
 
-    private void CheckHits(Vector2 before, Vector2 after, float radius)
+    private static Vector2 Forward(float angle)
     {
-        int steps = Mathf.Max(1, Mathf.CeilToInt(Vector2.Distance(before, after) / Mathf.Max(2f, radius * 0.5f)));
+        float radians = angle * Mathf.Deg2Rad;
+        return new Vector2(Mathf.Sin(radians), -Mathf.Cos(radians));
+    }
+
+    private void CheckHits(float startTime, float endTime, Vector2 before, Vector2 after, float radius)
+    {
+        float startAngle = Angle(startTime);
+        float endAngle = Angle(endTime);
+        int steps = Mathf.Max(1, Mathf.CeilToInt(Mathf.Max(Mathf.Abs(endAngle - startAngle) / 1.5f,
+            Vector2.Distance(before, after) / Mathf.Max(2f, radius * 0.5f))));
         for (int i = 0; i <= steps; i++)
         {
             float fraction = (float)i / steps;
+            Vector2 direction = Forward(Mathf.Lerp(startAngle, endAngle, fraction));
             Vector2 relative = Vector2.Lerp(before, after, fraction) - origin;
             float along = Vector2.Dot(relative, direction);
             float sideways = Mathf.Abs(relative.x * direction.y - relative.y * direction.x);
@@ -169,9 +181,11 @@ public sealed class FlamethrowerSweepPattern : EnemyAttackPattern
 
     private void UpdateVisuals()
     {
-        bool firing = phase == Phase.Sweep;
+        bool crossing = phase == Phase.Sweep && !IsFiring(timer);
+        bool firing = phase == Phase.Sweep && !crossing;
         bool warning = phase == Phase.Warning;
-        float angle = Mathf.Atan2(direction.x, -direction.y) * Mathf.Rad2Deg;
+        float angle = Angle(phase == Phase.Sweep ? timer : 0f);
+        Vector2 direction = Forward(angle);
         float pulse = 0.65f + 0.35f * Mathf.Abs(Mathf.Sin(timer * 12f));
         cone.enabled = firing || warning;
         cone.SetCone(origin, direction, streamLength, StartHalfWidth,
@@ -189,11 +203,11 @@ public sealed class FlamethrowerSweepPattern : EnemyAttackPattern
         for (int i = 0; i < chevrons.Length; i++)
         {
             Image arrow = chevrons[i];
-            arrow.enabled = warning && warningChevron != null;
+            arrow.enabled = (warning || crossing) && warningChevron != null;
             arrow.color = new Color(1f, 0.72f, 0.23f, pulse);
-            float entry = (origin.y - arena.rect.yMax + 85f) / -direction.y;
-            arrow.rectTransform.anchoredPosition = origin + direction * (entry + i * 65f);
-            arrow.rectTransform.localRotation = Quaternion.Euler(0, 0, angle + 180f);
+            arrow.rectTransform.anchoredPosition = new Vector2((i - 1) * 48f, arena.rect.yMax - 45f);
+            bool pointsRight = (sweepIndex % 2 == 0) != crossing;
+            arrow.rectTransform.localRotation = Quaternion.Euler(0, 0, pointsRight ? -90f : 90f);
         }
         for (int i = 0; i < flames.Length; i++)
         {
@@ -207,9 +221,17 @@ public sealed class FlamethrowerSweepPattern : EnemyAttackPattern
             flame.rectTransform.sizeDelta = new Vector2(width * 2.2f, Mathf.Max(90f, width * 2.4f));
             flame.rectTransform.localRotation = Quaternion.Euler(0, 0, angle);
         }
+        if (firing != streamPlaying)
+        {
+            streamPlaying = firing;
+            if (firing && flamethrowerLoop != null) streamAudio.Play();
+            else streamAudio.Stop();
+        }
         if (firing)
         {
-            streamAudio.volume = soundVolume * Mathf.Clamp01(Mathf.Min(timer / 0.08f, (sweepTime - timer) / 0.12f));
+            float sinceIgnition = timer < HalfSweep ? timer : timer - CrossingEnd;
+            float untilCutoff = (timer < HalfSweep ? HalfSweep : sweepTime) - timer;
+            streamAudio.volume = soundVolume * Mathf.Clamp01(Mathf.Min(sinceIgnition / 0.08f, untilCutoff / 0.12f));
         }
         if (owner.EnemyImage == null) return;
         int frame = 7;
@@ -237,6 +259,7 @@ public sealed class FlamethrowerSweepPattern : EnemyAttackPattern
     public override void ClearProjectiles()
     {
         phase = Phase.Done;
+        streamPlaying = false;
         StopSfx();
         if (streamAudio != null) streamAudio.Stop();
         if (layer != null)

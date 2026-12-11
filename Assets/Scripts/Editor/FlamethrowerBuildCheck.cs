@@ -21,7 +21,7 @@ public static class FlamethrowerBuildCheck
     private static int stage;
     private static int initialHP;
     private static float started;
-    private static Vector2 lockedDirection;
+    private static float sampledAngle;
     private static int hpAfterFirstStream;
     private static int errors;
 
@@ -220,7 +220,8 @@ public static class FlamethrowerBuildCheck
     }
 
     private static object Field(string name) => typeof(FlamethrowerSweepPattern).GetField(name, BindingFlags.NonPublic | BindingFlags.Instance).GetValue(pattern);
-    private static Vector2 CurrentDirection() => (Vector2)Field("direction");
+    private static float CurrentAngle() => (float)typeof(FlamethrowerSweepPattern)
+        .GetMethod("Angle", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(pattern, new[] { Field("timer") });
 
     private static void Tick()
     {
@@ -249,12 +250,12 @@ public static class FlamethrowerBuildCheck
             {
                 Check(Field("phase").ToString() == "Sweep", "Fire sweep did not start");
                 Check(pattern.GetComponent<AudioSource>().isPlaying, "Flamethrower roar is silent");
-                lockedDirection = CurrentDirection();
+                sampledAngle = CurrentAngle();
                 stage = 3;
             }
-            else if (stage == 3 && elapsed > 3.3f)
+            else if (stage == 3 && elapsed > 4.05f)
             {
-                Check(CurrentDirection() == lockedDirection, "First stream moves after its warning");
+                Check(sampledAngle < 0f && CurrentAngle() > 0f, "First stream did not sweep left to right");
                 Check(player.Stats.CurrentHP < initialHP, "Continuous stream does not damage player");
                 ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(System.IO.Path.GetDirectoryName(Application.dataPath), "Temp", "FlamethrowerSweep.png"));
                 stage = 4;
@@ -263,24 +264,26 @@ public static class FlamethrowerBuildCheck
             {
                 Check(Field("phase").ToString() == "Warning" && (int)Field("sweepIndex") == 1, "Second stream lacks a warning");
                 Check(!pattern.GetComponent<AudioSource>().isPlaying, "Flame roar continues through warning");
-                lockedDirection = CurrentDirection();
                 hpAfterFirstStream = player.Stats.CurrentHP;
-                var essence = (RectTransform)typeof(DodgePhaseController)
-                    .GetField("essence", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(dodge);
-                Vector2 start = essence.anchoredPosition;
-                dodge.PushEssence(Vector2.right * 240f);
-                Check(essence.anchoredPosition.x - start.x > 75f,
-                    $"Test could not move the essence out of the stream: {start} to {essence.anchoredPosition}.");
+                dodge.PushEssence(Vector2.left * 120f);
                 stage = 5;
             }
             else if (stage == 5 && elapsed > 6.6f)
             {
                 Check(Field("phase").ToString() == "Sweep", "Second stream did not start");
+                sampledAngle = CurrentAngle();
                 stage = 6;
             }
             else if (stage == 6 && elapsed > 7.5f)
             {
-                Check(CurrentDirection() == lockedDirection, "Second stream tracked the dodge after its warning");
+                Check(sampledAngle > 0f && Mathf.Abs(CurrentAngle()) < 0.01f, "Return sweep missed its midpoint pause");
+                Check(!pattern.GetComponent<AudioSource>().isPlaying, "Fire continued through the crossing window");
+                dodge.PushEssence(Vector2.right * 240f);
+                stage = 10;
+            }
+            else if (stage == 10 && elapsed > 9.2f)
+            {
+                Check(CurrentAngle() < 0f, "Return stream did not finish right to left");
                 Check(player.Stats.CurrentHP == hpAfterFirstStream,
                     $"Sidestepping the stream still dealt damage: {hpAfterFirstStream} to {player.Stats.CurrentHP} HP.");
                 stage = 7;
@@ -300,7 +303,7 @@ public static class FlamethrowerBuildCheck
             else if (stage == 9 && elapsed > 11.8f)
             {
                 Check(UnityEngine.Object.FindFirstObjectByType<FlamethrowerSweepPattern>() == null && errors == 0, "Cancellation cleanup or runtime errors failed: " + errors);
-                Finish("PASS: both streams lock their aim after warning, stationary player takes damage, sidestepping avoids damage, audio stops between streams, encounter completes and cancellation leaves no runtime errors.");
+                Finish("PASS: flame stream sweeps in both directions, stationary player takes damage, crossing during the midpoint break avoids damage, audio stops during the break, and the encounter completes without runtime errors.");
             }
             if (elapsed > 25f) throw new Exception("Validation timeout at stage " + stage);
         }
