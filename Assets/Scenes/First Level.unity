@@ -422,6 +422,9 @@ MonoBehaviour:
   startingMoney: 0
   xpPerLevel: 50
   attackDamage: 5
+  attackPerLevel: 1
+  maxHPPerLevel: 4
+  maxMPPerLevel: 3
 --- !u!114 &246472668
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -592,6 +595,190 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 2159235185826128173, guid: 8ad54ce11b056c54a930cb2c70c462f5, type: 3}
   m_PrefabInstance: {fileID: 4780827415573082818}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &273069108
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 273069109}
+  - component: {fileID: 273069111}
+  - component: {fileID: 273069110}
+  m_Layer: 0
+  m_Name: Speed Boost Pad
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &273069109
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 273069108}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.2, y: -8, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1446885810}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &273069110
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 273069108}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7aa00ad0630f8c74a8e5059b0ebdec7c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PathSpeedPad
+  multiplier: 1.45
+--- !u!61 &273069111
+BoxCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 273069108}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 1
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0, y: 0}
+    oldSize: {x: 0, y: 0}
+    newSize: {x: 0, y: 0}
+    adaptiveTilingThreshold: 0
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  m_Size: {x: 2, y: 1.25}
+  m_EdgeRadius: 0
+--- !u!1 &282398039
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 282398040}
+  - component: {fileID: 282398042}
+  - component: {fileID: 282398041}
+  m_Layer: 0
+  m_Name: Slow Pad
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &282398040
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 282398039}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.2, y: -4, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1446885810}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &282398041
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 282398039}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7aa00ad0630f8c74a8e5059b0ebdec7c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PathSpeedPad
+  multiplier: 0.62
+--- !u!61 &282398042
+BoxCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 282398039}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 1
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0, y: 0}
+    oldSize: {x: 0, y: 0}
+    newSize: {x: 0, y: 0}
+    adaptiveTilingThreshold: 0
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  m_Size: {x: 2, y: 1.25}
+  m_EdgeRadius: 0
 --- !u!1 &282546252
 GameObject:
   m_ObjectHideFlags: 0
@@ -884,6 +1071,52 @@ BoxCollider2D:
   m_CorrespondingSourceObject: {fileID: 7665013638979122348, guid: 831d0dedd4100714ab57da4d6ef68eed, type: 3}
   m_PrefabInstance: {fileID: 3033097460300072849}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &548554543
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 548554544}
+  - component: {fileID: 548554545}
+  m_Layer: 0
+  m_Name: Cannon Crossing 3
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &548554544
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 548554543}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.2, y: -2, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1446885810}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &548554545
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 548554543}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a808ecfcd439a224da2b51cb0b2563f0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PathCannon
+  halfWidth: 3
+  delay: 1.7
 --- !u!1 &685652792
 GameObject:
   m_ObjectHideFlags: 0
@@ -1113,6 +1346,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Monster
   monsterName: Shield Sentinel
   battleSprite: {fileID: 427978540, guid: c10246389b146684d8c7acd07896991a, type: 3}
+  battleScale: 1
   attackDamage: 5
   attacks:
   - {fileID: 11400000, guid: 56b18dd09c9d0f0418a4fa07025592f9, type: 2}
@@ -1523,6 +1757,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Monster
   monsterName: Bomb Summoner
   battleSprite: {fileID: -3718250251277295445, guid: 13244190016c0f74fb76933c14006395, type: 3}
+  battleScale: 1
   attackDamage: 5
   attacks:
   - {fileID: 11400000, guid: 6747f7817bbb0d24b93261363828f877, type: 2}
@@ -1630,6 +1865,52 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 5384141877765748062, guid: 831d0dedd4100714ab57da4d6ef68eed, type: 3}
   m_PrefabInstance: {fileID: 3033097460300072849}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1266173795
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1266173796}
+  - component: {fileID: 1266173797}
+  m_Layer: 0
+  m_Name: Cannon Crossing 2
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1266173796
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1266173795}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.2, y: -6, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1446885810}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1266173797
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1266173795}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a808ecfcd439a224da2b51cb0b2563f0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PathCannon
+  halfWidth: 3
+  delay: 0.85
 --- !u!224 &1317610163 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 2139375743047570925, guid: 8ad54ce11b056c54a930cb2c70c462f5, type: 3}
@@ -1951,6 +2232,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Monster
   monsterName: Tower Guardian
   battleSprite: {fileID: -6404117887561318510, guid: 2b404eafe5d6e7a4a89054deaba70647, type: 3}
+  battleScale: 1
   attackDamage: 5
   attacks:
   - {fileID: 11400000, guid: 87d5eabeb9b7ede4e833c582dcf66ff8, type: 2}
@@ -2122,6 +2404,42 @@ MonoBehaviour:
   battleManager: {fileID: 847181987}
   blocker: {fileID: 339737065}
   labelFont: {fileID: 11400000, guid: 1f1f92ebc7b344548bae546ec724fa56, type: 2}
+--- !u!1 &1446885809
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1446885810}
+  m_Layer: 0
+  m_Name: Guardian Path Traps
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1446885810
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1446885809}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1946109167}
+  - {fileID: 1266173796}
+  - {fileID: 548554544}
+  - {fileID: 273069109}
+  - {fileID: 282398040}
+  m_Father: {fileID: 6921703140622206515}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!224 &1489454412 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 2746140628129345839, guid: 8ad54ce11b056c54a930cb2c70c462f5, type: 3}
@@ -2292,6 +2610,52 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 6110550786429119399, guid: 831d0dedd4100714ab57da4d6ef68eed, type: 3}
   m_PrefabInstance: {fileID: 3033097460300072849}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1946109166
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1946109167}
+  - component: {fileID: 1946109168}
+  m_Layer: 0
+  m_Name: Cannon Crossing 1
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1946109167
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1946109166}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.2, y: -10, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1446885810}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1946109168
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1946109166}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a808ecfcd439a224da2b51cb0b2563f0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PathCannon
+  halfWidth: 3
+  delay: 0
 --- !u!1001 &2861818262573149820
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2893,9 +3257,17 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 645375381903379911, guid: e937e60e58b40ec48b6477c32ac020d7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1446885810}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: e937e60e58b40ec48b6477c32ac020d7, type: 3}
+--- !u!4 &6921703140622206515 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 645375381903379911, guid: e937e60e58b40ec48b6477c32ac020d7, type: 3}
+  m_PrefabInstance: {fileID: 6921703140622206514}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

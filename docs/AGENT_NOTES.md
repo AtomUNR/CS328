@@ -90,3 +90,8 @@ Newest entry at the bottom. Format: `date - agent - branch`, then changed / unfi
 
 ## Battle sprite scale
 - `Monster.battleScale` (default 1) scales the enemy image on the battle screen; `BattleHudController.BeginBattle` applies it about the centre and lifts the image so its bottom edge stays put. Tower Roof hydra dragon = 2.8 (largest that fits above the dialogue box).
+
+## 2026-12-11 - Codex - codex/guardian-cannons
+- Codex is the only agent driving Unity for First Level cannon and speed-pad placement.
+- Installed three equally spaced cannon crossings on the exterior path before the Tower Guardian. Each pair alternates sides and warns before firing. A boost pad and a slow pad sit between crossings.
+- Verified First Level loads in Play Mode and the entrance cannons and boost pad render. Unity Console showed zero errors. Full traversal, hit timing, and speed-pad balance still need a playtest.

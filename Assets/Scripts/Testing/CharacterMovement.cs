@@ -32,6 +32,7 @@ public class CharacterMovement : MonoBehaviour
 
     private float animationTimer;
     private int frameIndex;
+    private float groundSpeed = 1f;
 
     private void Awake()
     {
@@ -50,6 +51,7 @@ public class CharacterMovement : MonoBehaviour
     private void OnDisable()
     {
         moveInput = Vector2.zero;
+        groundSpeed = 1f;
         animationTimer = 0f;
         frameIndex = 0;
         if (rb != null) rb.linearVelocity = Vector2.zero;
@@ -64,8 +66,11 @@ public class CharacterMovement : MonoBehaviour
 
     private void FixedUpdate()
     {
-        rb.linearVelocity = moveInput * moveSpeed;
+        rb.linearVelocity = moveInput * (moveSpeed * groundSpeed);
+        groundSpeed = 1f;
     }
+
+    public void ApplyGroundSpeed(float multiplier) => groundSpeed = multiplier;
 
     private void UpdateAnimation()
     {
