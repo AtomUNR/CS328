@@ -280,7 +280,8 @@ public sealed class DodgePhaseController : MonoBehaviour
         essence.anchoredPosition = position;
     }
 
-    public bool TryTakeHit()
+    /// <summary>`damageMultiplier` > 1 makes it a heavy hit (e.g. a wrong turn in a puzzle path).</summary>
+    public bool TryTakeHit(int damageMultiplier = 1)
     {
         if (!isRunning || playerStats == null ||
             currentAttack == null || playerStats.CurrentHP <= 0 ||
@@ -306,7 +307,7 @@ public sealed class DodgePhaseController : MonoBehaviour
         if (shield != null && shield.TryAbsorb())
             return false;
 
-        playerStats.TakeDamage(currentAttack.DamagePerHit);
+        playerStats.TakeDamage(currentAttack.DamagePerHit * Mathf.Max(1, damageMultiplier));
         return true;
     }
 
