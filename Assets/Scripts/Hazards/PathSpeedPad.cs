@@ -13,12 +13,14 @@ public sealed class PathSpeedPad : MonoBehaviour
         Color color = multiplier > 1f ? new Color32(36, 135, 105, 235) : new Color32(151, 78, 34, 235);
         SpriteRenderer plate = HazardFx.Make(transform, "Plate", HazardFx.Square, color, -10);
         plate.transform.localScale = size;
+        float direction = multiplier > 1f ? 1f : -1f;
         for (int index = -1; index <= 1; index++)
+        for (int side = -1; side <= 1; side += 2)
         {
-            SpriteRenderer dash = HazardFx.Make(transform, "Marker", HazardFx.Square, Color.white, -9);
-            dash.transform.localPosition = new Vector2(index * 0.45f, 0f);
-            dash.transform.localScale = new Vector3(0.11f, 0.42f, 1f);
-            dash.transform.localRotation = Quaternion.Euler(0f, 0f, multiplier > 1f ? -30f : 30f);
+            SpriteRenderer stroke = HazardFx.Make(transform, "Chevron stroke", HazardFx.Square, Color.white, -9);
+            stroke.transform.localPosition = new Vector2(index * 0.56f + side * 0.105f, 0f);
+            stroke.transform.localScale = new Vector3(0.38f, 0.12f, 1f);
+            stroke.transform.localRotation = Quaternion.Euler(0f, 0f, -side * direction * 45f);
         }
     }
 

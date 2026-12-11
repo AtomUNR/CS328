@@ -95,3 +95,5 @@ Newest entry at the bottom. Format: `date - agent - branch`, then changed / unfi
 - Codex is the only agent driving Unity for First Level cannon and speed-pad placement.
 - Installed three equally spaced cannon crossings on the exterior path before the Tower Guardian. Each pair alternates sides and warns before firing. A boost pad and a slow pad sit between crossings.
 - Verified First Level loads in Play Mode and the entrance cannons and boost pad render. Unity Console showed zero errors. Full traversal, hit timing, and speed-pad balance still need a playtest.
+- Cannon and pad visual pass: cast-iron barrel on a wooden carriage with a facing-specific warning fuse. Boost chevrons point up and slow chevrons point down. Codex is the only agent driving Unity for this check.
+- Visual check: cannon sprites and boost chevrons rendered in First Level Play Mode with zero Console errors. Slow chevron orientation checked in code.

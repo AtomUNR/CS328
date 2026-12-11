@@ -8,9 +8,9 @@ public sealed class PathCannon : MonoBehaviour
     private const float Warning = 0.65f;
     private const float Flight = 0.62f;
     private const float HitRadius = 0.42f;
-    private static readonly Color Iron = new Color32(52, 50, 59, 255);
     private static readonly Color Brass = new Color32(184, 135, 74, 255);
     private static readonly Color Flash = new Color32(255, 181, 70, 255);
+    private static Sprite cannonSprite;
     private Player player;
     private BattleManager battle;
     private SpriteRenderer left, right, shot;
@@ -34,9 +34,57 @@ public sealed class PathCannon : MonoBehaviour
     private SpriteRenderer MakeCannon(int side)
     {
         float x = side * halfWidth;
-        Piece("Cannon carriage", new Vector2(x, -0.09f), new Vector2(0.76f, 0.56f), Brass, 4);
-        Piece("Cannon barrel", new Vector2(x - side * 0.19f, 0.04f), new Vector2(0.76f, 0.29f), Iron, 5);
-        return Piece("Cannon muzzle", new Vector2(x - side * 0.56f, 0f), new Vector2(0.18f, 0.41f), Brass, 6);
+        if (cannonSprite == null) cannonSprite = CreateCannonSprite();
+        SpriteRenderer cannon = HazardFx.Make(transform, "Naval cannon", cannonSprite, Color.white, 5);
+        cannon.flipX = side > 0;
+        cannon.transform.localPosition = new Vector2(x - side * 0.13f, -0.09f);
+        return Piece("Cannon fuse", new Vector2(x + side * 0.18f, 0.21f), new Vector2(0.1f, 0.1f), Brass, 6);
+    }
+
+    private static Sprite CreateCannonSprite()
+    {
+        // Cast-iron barrel facing right, on a wooden naval carriage.
+        string[] pixels =
+        {
+            ".................##.",
+            ".#####.........##HH#",
+            "#HHHHH####H#####HMI#",
+            "#HIIIIIIIIHIIIIHHMI#",
+            "#IIIIIIIIIIIIIIHHMI#",
+            ".##################.",
+            "...#WWW#####........",
+            "..#WGGWWWWWW#.......",
+            ".#GGWWWWGGWWW#......",
+            ".#############......",
+            "..#I#....#I#........",
+            "...#......#........."
+        };
+        int width = pixels[0].Length;
+        var texture = new Texture2D(width, pixels.Length, TextureFormat.RGBA32, false)
+        {
+            filterMode = FilterMode.Point,
+            wrapMode = TextureWrapMode.Clamp,
+            hideFlags = HideFlags.HideAndDontSave
+        };
+        for (int row = 0; row < pixels.Length; row++)
+        for (int column = 0; column < width; column++)
+        {
+            Color color = pixels[row][column] switch
+            {
+                '#' => new Color32(26, 24, 31, 255),
+                'H' => new Color32(126, 139, 147, 255),
+                'I' => new Color32(66, 77, 86, 255),
+                'M' => new Color32(38, 43, 50, 255),
+                'W' => new Color32(114, 63, 41, 255),
+                'G' => new Color32(177, 117, 68, 255),
+                _ => Color.clear
+            };
+            texture.SetPixel(column, pixels.Length - 1 - row, color);
+        }
+        texture.Apply();
+        var sprite = Sprite.Create(texture, new Rect(0, 0, width, pixels.Length), new Vector2(0.5f, 0.5f), 20f);
+        sprite.hideFlags = HideFlags.HideAndDontSave;
+        return sprite;
     }
 
     private SpriteRenderer Piece(string label, Vector2 position, Vector2 size, Color color, int order)
