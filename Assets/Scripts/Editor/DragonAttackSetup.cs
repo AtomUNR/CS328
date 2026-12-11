@@ -22,8 +22,8 @@ public static class DragonAttackSetup
         Directory.CreateDirectory(DataFolder);
         GameObject skyfallPrefab = MakePrefab<DragonSkyfallPattern>("DragonSkyfallPattern");
         GameObject ringPrefab = MakePrefab<DragonFlameRingPattern>("DragonFlameRingPattern");
-        MakeAttack("DragonSkyfall", "Skyfall", skyfallPrefab, FireFrames(), 1.1f, 9f, 8);
-        MakeAttack("DragonFlameRing", "Ring of Flame", ringPrefab, new List<Sprite>(), 0.9f, 9f, 8);
+        MakeAttack("DragonSkyfall", "Skyfall", skyfallPrefab, FireFrames(), 1.1f, 9f, 10);
+        MakeAttack("DragonFlameRing", "Ring of Flame", ringPrefab, new List<Sprite>(), 0.9f, 9f, 10);
         AssetDatabase.SaveAssets();
         Debug.Log("Dragon attacks created in " + DataFolder + ". Next: Tools / Battle Tower / Dragon / Give attacks to Dragon.");
     }
@@ -63,6 +63,9 @@ public static class DragonAttackSetup
     {
         Directory.CreateDirectory(PrefabFolder);
         string path = PrefabFolder + "/" + name + ".prefab";
+        // Keep an existing pattern prefab: its numbers are tuned by hand and a rebuild must not reset them.
+        var existing = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+        if (existing != null) return existing;
         var go = new GameObject(name, typeof(RectTransform), typeof(T));
         GameObject prefab = PrefabUtility.SaveAsPrefabAsset(go, path);
         Object.DestroyImmediate(go);

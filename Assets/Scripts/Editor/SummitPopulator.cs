@@ -39,9 +39,9 @@ public static class SummitPopulator
         ImportSprite(ItemArt + "WardRing.png");
 
         Directory.CreateDirectory(DataFolder);
-        MakeAttack<GaleCrosswindPattern>("GaleCrosswind", "Crosswind", 0.8f, 9f, 3);
-        MakeAttack<EchoTrailPattern>("EchoAfterimage", "Afterimage", 0.8f, 10f, 3);
-        MakeAttack<FrostfieldPattern>("FrostfieldAttack", "Frostfield", 0.8f, 9f, 3);
+        MakeAttack<GaleCrosswindPattern>("GaleCrosswind", "Crosswind", 0.8f, 9f, 4);
+        MakeAttack<EchoTrailPattern>("EchoAfterimage", "Afterimage", 0.8f, 10f, 4);
+        MakeAttack<FrostfieldPattern>("FrostfieldAttack", "Frostfield", 0.8f, 9f, 4);
         DragonAttackSetup.CreateAttacks();
         AssetDatabase.SaveAssets();
     }
@@ -214,9 +214,15 @@ public static class SummitPopulator
         where T : EnemyAttackPattern
     {
         Directory.CreateDirectory(AttackPrefabFolder);
-        var go = new GameObject(typeof(T).Name, typeof(RectTransform), typeof(T));
-        GameObject prefab = PrefabUtility.SaveAsPrefabAsset(go, AttackPrefabFolder + "/" + typeof(T).Name + ".prefab");
-        Object.DestroyImmediate(go);
+        // Keep an existing pattern prefab: its numbers are tuned by hand and a rebuild must not reset them.
+        string prefabPath = AttackPrefabFolder + "/" + typeof(T).Name + ".prefab";
+        GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
+        if (prefab == null)
+        {
+            var go = new GameObject(typeof(T).Name, typeof(RectTransform), typeof(T));
+            prefab = PrefabUtility.SaveAsPrefabAsset(go, prefabPath);
+            Object.DestroyImmediate(go);
+        }
 
         string path = DataFolder + "/" + fileName + ".asset";
         var data = AssetDatabase.LoadAssetAtPath<EnemyAttackData>(path);
