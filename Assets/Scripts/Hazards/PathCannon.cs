@@ -8,6 +8,9 @@ public sealed class PathCannon : MonoBehaviour
     private const float Warning = 0.65f;
     private const float Flight = 0.62f;
     private const float HitRadius = 0.42f;
+    private const float CannonScale = 1.55f;
+    private const float LaneOffset = 0.68f;
+    private const float MuzzleInset = 0.6f * CannonScale;
     private static readonly Color Brass = new Color32(184, 135, 74, 255);
     private static readonly Color Flash = new Color32(255, 181, 70, 255);
     private static Sprite cannonSprite;
@@ -37,8 +40,11 @@ public sealed class PathCannon : MonoBehaviour
         if (cannonSprite == null) cannonSprite = CreateCannonSprite();
         SpriteRenderer cannon = HazardFx.Make(transform, "Naval cannon", cannonSprite, Color.white, 5);
         cannon.flipX = side > 0;
-        cannon.transform.localPosition = new Vector2(x - side * 0.13f, -0.09f);
-        return Piece("Cannon fuse", new Vector2(x + side * 0.18f, 0.21f), new Vector2(0.1f, 0.1f), Brass, 6);
+        float lane = side * LaneOffset;
+        cannon.transform.localPosition = new Vector2(x - side * 0.13f * CannonScale, lane - 0.09f * CannonScale);
+        cannon.transform.localScale = Vector3.one * CannonScale;
+        return Piece("Cannon fuse", new Vector2(x + side * 0.18f * CannonScale, lane + 0.21f * CannonScale),
+            Vector2.one * 0.15f, Brass, 6);
     }
 
     private static Sprite CreateCannonSprite()
@@ -120,7 +126,7 @@ public sealed class PathCannon : MonoBehaviour
             shot.enabled = elapsed < Warning + Flight;
             Vector2 feet = transform.InverseTransformPoint(player.transform.position);
             float closestX = Mathf.Clamp(feet.x, Mathf.Min(start.x, end.x), Mathf.Max(start.x, end.x));
-            if (!hit && (feet - new Vector2(closestX, 0f)).sqrMagnitude <= HitRadius * HitRadius)
+            if (!hit && (feet - new Vector2(closestX, end.y)).sqrMagnitude <= HitRadius * HitRadius)
             {
                 hit = true;
                 HazardFx.Hurt(player, 2, Flash);
@@ -138,7 +144,7 @@ public sealed class PathCannon : MonoBehaviour
     private Vector2 BallPosition(float time)
     {
         float progress = Mathf.Clamp01((time - Warning) / Flight);
-        float x = Mathf.Lerp(-halfWidth + 0.56f, halfWidth - 0.56f, progress);
-        return new Vector2(fromLeft ? x : -x, 0f);
+        float x = Mathf.Lerp(-halfWidth + MuzzleInset, halfWidth + 0.25f, progress);
+        return fromLeft ? new Vector2(x, -LaneOffset) : new Vector2(-x, LaneOffset);
     }
 }

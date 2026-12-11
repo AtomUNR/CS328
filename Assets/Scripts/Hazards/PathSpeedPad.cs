@@ -9,7 +9,9 @@ public sealed class PathSpeedPad : MonoBehaviour
 
     private void Start()
     {
-        Vector2 size = GetComponent<BoxCollider2D>().size;
+        BoxCollider2D groundTrigger = GetComponent<BoxCollider2D>();
+        Vector2 size = groundTrigger.size * 1.25f;
+        groundTrigger.size = size;
         Color color = multiplier > 1f ? new Color32(36, 135, 105, 235) : new Color32(151, 78, 34, 235);
         SpriteRenderer plate = HazardFx.Make(transform, "Plate", HazardFx.Square, color, -10);
         plate.transform.localScale = size;
@@ -18,8 +20,8 @@ public sealed class PathSpeedPad : MonoBehaviour
         for (int side = -1; side <= 1; side += 2)
         {
             SpriteRenderer stroke = HazardFx.Make(transform, "Chevron stroke", HazardFx.Square, Color.white, -9);
-            stroke.transform.localPosition = new Vector2(index * 0.56f + side * 0.105f, 0f);
-            stroke.transform.localScale = new Vector3(0.38f, 0.12f, 1f);
+            stroke.transform.localPosition = new Vector2(index * 0.7f + side * 0.13f, 0f);
+            stroke.transform.localScale = new Vector3(0.47f, 0.15f, 1f);
             stroke.transform.localRotation = Quaternion.Euler(0f, 0f, -side * direction * 45f);
         }
     }

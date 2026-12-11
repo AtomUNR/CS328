@@ -97,3 +97,5 @@ Newest entry at the bottom. Format: `date - agent - branch`, then changed / unfi
 - Verified First Level loads in Play Mode and the entrance cannons and boost pad render. Unity Console showed zero errors. Full traversal, hit timing, and speed-pad balance still need a playtest.
 - Cannon and pad visual pass: cast-iron barrel on a wooden carriage with a facing-specific warning fuse. Boost chevrons point up and slow chevrons point down. Codex is the only agent driving Unity for this check.
 - Visual check: cannon sprites and boost chevrons rendered in First Level Play Mode with zero Console errors. Slow chevron orientation checked in code.
+- Codex is the only agent driving Unity for the cannon scale and stagger check. Cannons are 55% larger and fire on offset lanes. Pad art and trigger footprints are 25% larger.
+- Unity Play Mode confirmed the enlarged entrance art and a shot passing below the opposite cannon. Zero Console errors. Full traversal and the slow-pad visuals were not checked in this pass.
