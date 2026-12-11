@@ -214,7 +214,7 @@ public sealed class GaleCrosswindPattern : EnemyAttackPattern
         core.rectTransform.anchoredPosition = cycloneCenter;
         // Rings that keep shrinking toward the middle, and streaks of wind spiralling in, so the pull reads at a glance.
         for (int i = 0; i < 3; i++)
-            pullRings.Add(DragonFx.Make(transform, "CyclonePullRing", DragonFx.Ring, 100f, new Color(TealLight.r, TealLight.g, TealLight.b, 0f)));
+            pullRings.Add(DragonFx.Make(transform, "CyclonePullRing", HazardFx.ThinRing, 100f, new Color(TealLight.r, TealLight.g, TealLight.b, 0f)));
         for (int i = 0; i < 22; i++)
         {
             var o = new Orbiter { Angle = Random.value * Mathf.PI * 2f, Radius = Random.Range(40f, 380f), Speed = debrisSpin * 0.8f };

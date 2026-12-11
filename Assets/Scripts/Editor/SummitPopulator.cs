@@ -41,7 +41,10 @@ public static class SummitPopulator
         Directory.CreateDirectory(DataFolder);
         MakeAttack<GaleCrosswindPattern>("GaleCrosswind", "Crosswind", 0.8f, 22f, 4);
         MakeAttack<EchoTrailPattern>("EchoAfterimage", "Afterimage", 0.8f, 16f, 4);
-        MakeAttack<FrostfieldPattern>("FrostfieldAttack", "Frostfield", 0.8f, 9f, 4);
+        MakeAttack<FrostfieldPattern>("FrostfieldAttack", "Frostfield", 0.8f, 20f, 4);
+        MakeAttack<DeepFreezePattern>("DeepFreezeAttack", "Deep Freeze", 0.8f, 18f, 4);
+        MakeAttack<WhiteoutPattern>("WhiteoutAttack", "Whiteout", 0.8f, 18f, 4);
+        MakeAttack<IceSpikesPattern>("IceSpikesAttack", "Ice Spikes", 0.8f, 16f, 4);
         DragonAttackSetup.CreateAttacks();
         AssetDatabase.SaveAssets();
     }
@@ -76,7 +79,7 @@ public static class SummitPopulator
             "* A second Acolyte stands a step behind the first.", "* You are sure it moved a moment after you did.",
             "* The afterimage flickers and thins.", "* The echo fades out.");
         PlaceAcolyte(holder.transform, "Frost Acolyte", EnemyArt + "Frost_Acolyte.png", new Vector2(-7.0f, -0.3f), personHeight * 1.25f,
-            "FrostfieldAttack", 50, 90, 45,
+            "FrostfieldAttack,DeepFreezeAttack,WhiteoutAttack,IceSpikesAttack", 50, 90, 45,
             "* Frost creeps over the stones around the Acolyte.", "* The Acolyte's breath hangs in the air.",
             "* Ice cracks along the Acolyte's cloak.", "* The frost melts away.");
 
@@ -118,8 +121,9 @@ public static class SummitPopulator
         SetLines(so.FindProperty("lowHealthDialogue"), lowLine);
         SetLines(so.FindProperty("defeatedDialogue"), defeatedLine);
         SerializedProperty attacks = so.FindProperty("attacks");
-        attacks.arraySize = 1;
-        attacks.GetArrayElementAtIndex(0).objectReferenceValue = Attack(attackFile);
+        string[] files = attackFile.Split(',');
+        attacks.arraySize = files.Length;
+        for (int i = 0; i < files.Length; i++) attacks.GetArrayElementAtIndex(i).objectReferenceValue = Attack(files[i]);
         so.ApplyModifiedProperties();
 
         foreach (CharacterStats stats in enemy.GetComponents<CharacterStats>())

@@ -49,10 +49,16 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FrostfieldPattern
   poolInterval: 1.6
-  maxPools: 4
-  poolRadius: 80
-  poolLifetime: 6
+  maxPools: 5
+  poolRadius: 70
+  poolLifetime: 7
+  poolGrowth: 6
   slowFactor: 0.32
-  icicleInterval: 0.58
-  icicleWarning: 0.45
+  icicleInterval: 0.62
+  icicleWarning: 0.5
   icicleSpeed: 1250
+  shardCount: 7
+  shardSpeed: 250
+  shardLife: 0.8
+  finaleStart: 16.5
+  finaleIntervalScale: 0.6
